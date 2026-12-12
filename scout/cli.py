@@ -63,6 +63,23 @@ def main() -> None:
     print(f"Clear: {a.is_clear}   Clarify rounds: {final.get('clarify_rounds', 0)}")
     for qa in final.get("clarifications", []):
         print(f"  (round {qa.round}) Q: {qa.question}\n             A: {qa.answer}")
+
+    plan = final.get("search_plan")
+    if plan:
+        print("\n=== Search plan ===")
+        print(f"Titles:   {', '.join(plan.title_variants)}")
+        print(f"Location: {plan.location or 'whole country'} ({plan.country_code})")
+        print(f"Last {plan.max_days_old} days, target {plan.target_postings} postings")
+
+    postings = final.get("postings", [])
+    print("\n=== Postings ===")
+    for line in final.get("fetch_log", []):
+        print(f"  {line}")
+    print(f"Unique postings: {len(postings)}   Matching jobs on Adzuna: {final.get('market_total', 0)}")
+    for p in postings[:5]:
+        print(f"  - {p.title} | {p.company} | {p.location} | {p.created[:10]}")
+
+    print()
     for note in final.get("assumptions", []):
         print(f"  Assumption: {note}")
     for err in final.get("errors", []):

@@ -16,6 +16,7 @@ def build_graph(checkpointer=None):
     g.add_node("assess_request", nodes.assess_request)
     g.add_node("ask_user", nodes.ask_user)
     g.add_node("plan_search", nodes.plan_search)
+    g.add_node("fetch_postings", nodes.fetch_postings)
 
     g.add_edge(START, "intake")
     g.add_edge("intake", "assess_request")
@@ -23,7 +24,8 @@ def build_graph(checkpointer=None):
     g.add_conditional_edges("assess_request", route_after_assess, ["ask_user", "plan_search"])
     # After the user answers, re-assess with the answers in state
     g.add_edge("ask_user", "assess_request")
-    g.add_edge("plan_search", END)  # TODO: search + fetch nodes go here
+    g.add_edge("plan_search", "fetch_postings")
+    g.add_edge("fetch_postings", END)
 
     # The checkpointer saves state after every node under a thread_id.
     # Without it, interrupt() cannot work: there'd be nothing to resume from.
@@ -38,6 +40,8 @@ def make_serializer():
         ("scout.schemas", "HiringRequest"),
         ("scout.schemas", "RequestAssessment"),
         ("scout.schemas", "ClarificationQA"),
+        ("scout.schemas", "SearchPlan"),
+        ("scout.schemas", "Posting"),
     ]
     return JsonPlusSerializer(allowed_msgpack_modules=allowed)
 

@@ -1,7 +1,7 @@
 import operator
 from typing import Annotated, Optional, TypedDict
 
-from scout.schemas import ClarificationQA, HiringRequest, RequestAssessment
+from scout.schemas import ClarificationQA, HiringRequest, Posting, RequestAssessment, SearchPlan
 
 
 class ScoutState(TypedDict, total=False):
@@ -19,6 +19,13 @@ class ScoutState(TypedDict, total=False):
     assessment: Optional[RequestAssessment]  # latest LLM check of the request
     clarifications: Annotated[list[ClarificationQA], operator.add]  # all questions + answers
     clarify_rounds: int  # how many times we paused to ask
+
+    # search and fetch step
+    search_plan: Optional[SearchPlan]  # titles, location, date range we search with
+    postings: list[Posting]  # all postings found so far, duplicates removed
+    market_total: int  # how many matching jobs Adzuna says exist (it only sends us 50 per call)
+    fetch_attempts: int  # how many times we ran fetch_postings
+    fetch_log: Annotated[list[str], operator.add]  # what each search returned, for the run notes
 
     # notes that go into the final brief
     assumptions: Annotated[list[str], operator.add]

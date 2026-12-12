@@ -74,3 +74,37 @@ class RequestAssessment(BaseModel):
         default_factory=list,
         description="Anything you assumed instead of asking, e.g. 'Texas = whole state'.",
     )
+
+
+class SearchPlan(BaseModel):
+    """LLM structured output: how we will search for postings."""
+
+    title_variants: list[str] = Field(
+        description="1-3 job titles employers actually use for this role in this market, "
+        "most common first. E.g. ['Data Analyst', 'Business Analyst', 'Data Analytics Specialist']."
+    )
+    location: str = Field(
+        description="City or region to search, e.g. 'Bangalore' or 'Texas'. "
+        "Empty string means the whole country."
+    )
+    country_code: Optional[str] = Field(
+        default=None, description="Two-letter country code. Copy it from the input."
+    )
+    max_days_old: int = Field(default=30, description="Only postings from the last N days.")
+    target_postings: int = Field(default=100, description="How many postings we'd like to analyse.")
+
+
+class Posting(BaseModel):
+    """One job posting, cleaned up from the Adzuna response."""
+
+    id: str
+    title: str
+    company: str
+    location: str
+    created: str  # date posted, e.g. "2026-11-06T08:53:55Z"
+    salary_min: Optional[float] = None
+    salary_max: Optional[float] = None
+    salary_is_predicted: bool = False  # True = Adzuna's estimate, not real disclosed pay
+    contract_time: Optional[str] = None  # full_time / part_time
+    description: str = ""  # Adzuna cuts this to ~500 characters
+    url: str = ""
