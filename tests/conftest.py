@@ -2,7 +2,8 @@
 
 import pytest
 
-from scout import config, nodes
+from app import config
+from app.agent.nodes import clarify, search
 
 
 class AlwaysFailsLLM:
@@ -15,6 +16,6 @@ class AlwaysFailsLLM:
 @pytest.fixture(autouse=True)
 def stay_offline(monkeypatch):
     monkeypatch.setattr(config, "JOBS_SOURCE", "sample")
-    monkeypatch.setattr(nodes, "get_assessor", lambda: AlwaysFailsLLM())
-    monkeypatch.setattr(nodes, "get_planner", lambda: AlwaysFailsLLM())
-    monkeypatch.setattr(nodes, "get_fetch_llm", lambda: AlwaysFailsLLM())
+    monkeypatch.setattr(clarify, "get_assessor", lambda: AlwaysFailsLLM())
+    monkeypatch.setattr(search, "get_planner", lambda: AlwaysFailsLLM())
+    monkeypatch.setattr(search, "get_fetch_llm", lambda: AlwaysFailsLLM())

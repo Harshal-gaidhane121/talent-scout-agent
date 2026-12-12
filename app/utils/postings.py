@@ -2,7 +2,7 @@
 
 import re
 
-from scout.schemas import Posting
+from app.schemas.search import Posting
 
 
 def clean_text(text):

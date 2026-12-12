@@ -1,7 +1,8 @@
 import operator
 from typing import Annotated, Optional, TypedDict
 
-from scout.schemas import ClarificationQA, HiringRequest, Posting, RequestAssessment, SearchPlan
+from app.schemas.request import ClarificationQA, HiringRequest, RequestAssessment
+from app.schemas.search import Posting, SearchPlan
 
 
 class ScoutState(TypedDict, total=False):

@@ -1,7 +1,7 @@
 """Command-line runner.
 
-    python -m scout.cli "Data Analyst" "Bangalore"
-    python -m scout.cli "Engineer" "Texas" --seniority senior
+    python cli.py "Data Analyst" "Bangalore"
+    python cli.py "Engineer" "Texas" --seniority senior
 
 Shows the human-in-the-loop cycle explicitly:
     invoke(input) -> paused with __interrupt__ -> ask in terminal -> invoke(Command(resume=...))
@@ -12,8 +12,8 @@ import uuid
 
 from langgraph.types import Command
 
-from scout.graph import build_graph
-from scout.schemas import HiringRequest
+from app.agent.graph import build_graph
+from app.schemas.request import HiringRequest
 
 
 def _ask_in_terminal(payload: dict) -> list[str]:

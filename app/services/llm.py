@@ -1,6 +1,6 @@
 from langchain_groq import ChatGroq
 
-from scout import config
+from app import config
 
 
 def get_llm(model_name):

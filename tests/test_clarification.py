@@ -7,10 +7,11 @@ import uuid
 
 from langgraph.types import Command
 
-from scout import config, nodes
-from scout.graph import build_graph
-from scout.routing import route_after_assess
-from scout.schemas import HiringRequest, RequestAssessment
+from app import config
+from app.agent.graph import build_graph
+from app.agent.nodes import clarify
+from app.agent.routing import route_after_assess
+from app.schemas.request import HiringRequest, RequestAssessment
 
 
 def make_assessment(clear, questions=None, country="us"):
@@ -35,7 +36,7 @@ class FakeLLM:
 
 def use_fake_llm(monkeypatch, *answers):
     fake = FakeLLM(answers)
-    monkeypatch.setattr(nodes, "get_assessor", lambda: fake)
+    monkeypatch.setattr(clarify, "get_assessor", lambda: fake)
 
 
 def new_thread():
@@ -65,13 +66,13 @@ def test_router_stops_asking_after_max_rounds():
 # ---- our checks on the LLM output ----
 
 def test_unsupported_country_forces_a_question():
-    a = nodes.check_assessment(make_assessment(True, country="ae"))  # UAE is not on Adzuna
+    a = clarify.check_assessment(make_assessment(True, country="ae"))  # UAE is not on Adzuna
     assert not a.is_clear
     assert any("country" in q.lower() for q in a.questions)
 
 
 def test_max_three_questions():
-    a = nodes.check_assessment(make_assessment(False, ["q1", "q2", "q3", "q4", "q5"]))
+    a = clarify.check_assessment(make_assessment(False, ["q1", "q2", "q3", "q4", "q5"]))
     assert len(a.questions) == 3
 
 

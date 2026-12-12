@@ -1,5 +1,5 @@
-from scout import config
-from scout.state import ScoutState
+from app import config
+from app.agent.state import ScoutState
 
 
 def route_after_assess(state: ScoutState) -> str:

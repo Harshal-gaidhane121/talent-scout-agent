@@ -10,10 +10,14 @@ import httpx
 import pytest
 from langchain_core.messages import AIMessage
 
-from scout import config, nodes, tools
-from scout.graph import build_graph
-from scout.postings import parse_posting, remove_duplicates
-from scout.schemas import HiringRequest, Posting, RequestAssessment, SearchPlan
+from app import config
+from app.agent.graph import build_graph
+from app.agent.nodes import clarify, search
+from app.schemas.request import HiringRequest, RequestAssessment
+from app.schemas.search import Posting, SearchPlan
+from app.services import adzuna
+from app.tools.search_jobs import search_jobs
+from app.utils.postings import parse_posting, remove_duplicates
 
 
 def load_sample_results():
@@ -84,7 +88,7 @@ def test_same_company_different_job_is_kept():
 
 def run_tool(**args):
     call = {"name": "search_jobs", "args": args, "id": "test-1", "type": "tool_call"}
-    return tools.search_jobs.invoke(call)
+    return search_jobs.invoke(call)
 
 
 def test_tool_in_sample_mode_returns_postings():
@@ -98,9 +102,9 @@ def test_tool_api_error_does_not_crash(monkeypatch):
     monkeypatch.setattr(config, "JOBS_SOURCE", "adzuna")
 
     def broken(country, params):
-        raise tools.AdzunaError("HTTP 401: wrong key")
+        raise adzuna.AdzunaError("HTTP 401: wrong key")
 
-    monkeypatch.setattr(tools, "call_adzuna", broken)
+    monkeypatch.setattr(adzuna, "call_adzuna", broken)
     msg = run_tool(title="Data Analyst", location="Bangalore", country_code="in")
     assert msg.artifact["postings"] == []
     assert "401" in msg.artifact["error"]
@@ -108,24 +112,24 @@ def test_tool_api_error_does_not_crash(monkeypatch):
 
 def test_missing_keys_gives_clear_error(monkeypatch):
     monkeypatch.setattr(config, "ADZUNA_APP_ID", "")
-    with pytest.raises(tools.AdzunaError, match="missing"):
-        tools.call_adzuna("in", {"what": "x"})
+    with pytest.raises(adzuna.AdzunaError, match="missing"):
+        adzuna.call_adzuna("in", {"what": "x"})
 
 
 def test_timeout_is_retried_then_reported(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "ADZUNA_APP_ID", "id")
     monkeypatch.setattr(config, "ADZUNA_APP_KEY", "key")
     monkeypatch.setattr(config, "CACHE_DIR", str(tmp_path))
-    monkeypatch.setattr(tools.time, "sleep", lambda s: None)  # don't actually wait
+    monkeypatch.setattr(adzuna.time, "sleep", lambda s: None)  # don't actually wait
     calls = []
 
     def slow(*args, **kwargs):
         calls.append(1)
         raise httpx.TimeoutException("too slow")
 
-    monkeypatch.setattr(tools.httpx, "get", slow)
-    with pytest.raises(tools.AdzunaError, match="attempts"):
-        tools.call_adzuna("in", {"what": "x"})
+    monkeypatch.setattr(adzuna.httpx, "get", slow)
+    with pytest.raises(adzuna.AdzunaError, match="attempts"):
+        adzuna.call_adzuna("in", {"what": "x"})
     assert len(calls) == config.ADZUNA_MAX_ATTEMPTS
 
 
@@ -136,7 +140,7 @@ def test_plan_check_cleans_titles_and_forces_country():
         title_variants=["Data Analyst", "data analyst", " ", "BI Analyst", "Analyst", "Extra"],
         location="Bangalore", country_code="us", max_days_old=500,
     )
-    checked = nodes.check_plan(plan, clear_assessment(country="in"))
+    checked = search.check_plan(plan, clear_assessment(country="in"))
     assert checked.title_variants == ["Data Analyst", "BI Analyst", "Analyst"]
     assert checked.country_code == "in"  # planner can't change the country
     assert checked.max_days_old == config.DEFAULT_MAX_DAYS_OLD
@@ -164,9 +168,9 @@ def test_fetch_runs_the_searches_the_llm_chose(monkeypatch):
         AIMessage(content="", tool_calls=[search_call("BI Analyst", "b")]),
         AIMessage(content="DONE"),  # no tool call = the model is finished
     ]
-    monkeypatch.setattr(nodes, "get_fetch_llm", lambda: FakeLLMSequence(replies))
+    monkeypatch.setattr(search, "get_fetch_llm", lambda: FakeLLMSequence(replies))
 
-    out = nodes.fetch_postings({"search_plan": make_plan(["Data Analyst", "BI Analyst"])})
+    out = search.fetch_postings({"search_plan": make_plan(["Data Analyst", "BI Analyst"])})
 
     searches = [line for line in out["fetch_log"] if "SAMPLE FILE" in line]
     assert len(searches) == 2  # the LLM asked for 2 searches, we ran 2
@@ -178,13 +182,13 @@ def test_fetch_runs_the_searches_the_llm_chose(monkeypatch):
 
 def test_fetch_falls_back_when_llm_fails():
     # conftest makes the LLM fail, so we should search the planned titles directly
-    out = nodes.fetch_postings({"search_plan": make_plan(["Data Analyst"])})
+    out = search.fetch_postings({"search_plan": make_plan(["Data Analyst"])})
     assert len(out["postings"]) > 0
     assert any("searched each planned title directly" in e for e in out["errors"])
 
 
 def test_fetch_without_country_does_not_search():
-    out = nodes.fetch_postings({"search_plan": make_plan(country=None)})
+    out = search.fetch_postings({"search_plan": make_plan(country=None)})
     assert out["postings"] == []
     assert any("no supported country" in e for e in out["errors"])
 
@@ -192,7 +196,7 @@ def test_fetch_without_country_does_not_search():
 # ---- whole graph ----
 
 def test_graph_goes_from_request_to_postings(monkeypatch):
-    monkeypatch.setattr(nodes, "get_assessor", lambda: FakeLLM(clear_assessment()))
+    monkeypatch.setattr(clarify, "get_assessor", lambda: FakeLLM(clear_assessment()))
     graph = build_graph()
     thread = {"configurable": {"thread_id": str(uuid.uuid4())}}
 

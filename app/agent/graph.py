@@ -4,19 +4,19 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
 
-from scout import nodes
-from scout.routing import route_after_assess
-from scout.state import ScoutState
+from app.agent.nodes import clarify, search
+from app.agent.routing import route_after_assess
+from app.agent.state import ScoutState
 
 
 def build_graph(checkpointer=None):
     g = StateGraph(ScoutState)
 
-    g.add_node("intake", nodes.intake)
-    g.add_node("assess_request", nodes.assess_request)
-    g.add_node("ask_user", nodes.ask_user)
-    g.add_node("plan_search", nodes.plan_search)
-    g.add_node("fetch_postings", nodes.fetch_postings)
+    g.add_node("intake", clarify.intake)
+    g.add_node("assess_request", clarify.assess_request)
+    g.add_node("ask_user", clarify.ask_user)
+    g.add_node("plan_search", search.plan_search)
+    g.add_node("fetch_postings", search.fetch_postings)
 
     g.add_edge(START, "intake")
     g.add_edge("intake", "assess_request")
@@ -37,11 +37,11 @@ def build_graph(checkpointer=None):
 def make_serializer():
     # LangGraph only loads saved objects of types we allow, so list our Pydantic models here
     allowed = [
-        ("scout.schemas", "HiringRequest"),
-        ("scout.schemas", "RequestAssessment"),
-        ("scout.schemas", "ClarificationQA"),
-        ("scout.schemas", "SearchPlan"),
-        ("scout.schemas", "Posting"),
+        ("app.schemas.request", "HiringRequest"),
+        ("app.schemas.request", "RequestAssessment"),
+        ("app.schemas.request", "ClarificationQA"),
+        ("app.schemas.search", "SearchPlan"),
+        ("app.schemas.search", "Posting"),
     ]
     return JsonPlusSerializer(allowed_msgpack_modules=allowed)
 
