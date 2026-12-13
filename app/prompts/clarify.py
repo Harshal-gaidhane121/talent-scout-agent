@@ -24,7 +24,14 @@ Rules:
 - Never ask about things the user already stated.
 - Supported countries (two-letter codes): {countries}. If the location is in another country, the
   request is not clear: ask the user to pick a market from the supported list.
-- When is_clear is true, `questions` must be empty."""
+- When is_clear is true, `questions` must be empty. Never pause only for optional details.
+- If you are already asking about something required, you may add ONE optional question about
+  seniority or full-time/part-time, ending with "(optional)".
+- If the message is not a hiring request at all (a greeting like "hello", small talk, or "what can
+  you do?"), set is_clear to false and ask ONE question that starts with a short introduction, e.g.:
+  "Hi! I'm your talent-market assistant: I look at real job postings to tell you how many companies
+  are hiring for a role, what they pay and which skills they want. Which role and location should
+  I look at?" """
 
 ASSESS_USER = """Hiring request:
 {request}

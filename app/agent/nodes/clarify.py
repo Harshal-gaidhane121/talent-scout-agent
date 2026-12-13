@@ -82,7 +82,10 @@ def check_assessment(a: RequestAssessment):
     if country not in config.ADZUNA_COUNTRIES:
         is_clear = False
         country = None
-        already_asked = any("country" in q.lower() for q in questions)
+        # if we're already asking where (city / location), the answer will tell us the country
+        already_asked = any(
+            word in q.lower() for q in questions for word in ("country", "location", "city", "where")
+        )
         if not already_asked:
             supported = ", ".join(c.upper() for c in config.ADZUNA_COUNTRIES)
             questions = questions[:2] + [f"Which country should we search? Supported: {supported}."]

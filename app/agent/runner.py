@@ -14,10 +14,6 @@ from app.schemas.request import HiringRequest
 graph = build_graph()
 
 
-class SessionNotFound(Exception):
-    pass
-
-
 def thread_config(session_id):
     # session_id is the LangGraph thread_id: it tells the checkpointer which run to load
     return {"configurable": {"thread_id": session_id}}
@@ -25,16 +21,16 @@ def thread_config(session_id):
 
 def is_waiting_for_answer(session_id):
     snapshot = graph.get_state(thread_config(session_id))
-    if not snapshot.values:
-        raise SessionNotFound(session_id)
-    return bool(snapshot.next)  # paused runs still have a next node to run (ask_user)
+    # unknown session (e.g. server restarted) has no saved values -> not waiting
+    # paused runs still have a next node to run (ask_user)
+    return bool(snapshot.values) and bool(snapshot.next)
 
 
 def handle_message(session_id, message):
     """One chat turn.
 
-    - no session_id, or the old run already finished -> start a new run with this message
-    - session_id of a paused run -> this message is the answer, resume the run
+    - no session, unknown session, or the old run already finished -> start a new run
+    - session of a paused run -> this message is the answer, resume the run
     """
     if session_id and is_waiting_for_answer(session_id):
         result = graph.invoke(Command(resume=message), thread_config(session_id))
@@ -48,12 +44,11 @@ def handle_message(session_id, message):
 def build_response(session_id, result):
     if result.get("__interrupt__"):
         questions = result["__interrupt__"][0].value["questions"]
-        return {
-            "session_id": session_id,
-            "status": "needs_input",
-            "reply": "I need a bit more detail:\n" + "\n".join(f"- {q}" for q in questions),
-            "questions": questions,
-        }
+        if len(questions) == 1:
+            reply = questions[0]
+        else:
+            reply = "I need a bit more detail:\n" + "\n".join(f"- {q}" for q in questions)
+        return {"session_id": session_id, "status": "needs_input", "reply": reply, "questions": questions}
 
     summary = summarise_result(result)
     reply = (

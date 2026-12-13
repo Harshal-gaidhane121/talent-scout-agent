@@ -3,13 +3,18 @@
 Run: .venv\\Scripts\\python -m pytest tests -q
 """
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.agent.nodes import clarify
 from app.schemas.request import RequestAssessment
 from main import app
 
-client = TestClient(app)
+
+@pytest.fixture
+def client():
+    # a fresh client per test = a fresh "browser" with no cookies
+    return TestClient(app)
 
 
 def assessment(clear, questions=None):
@@ -38,11 +43,11 @@ def use_fake_llm(monkeypatch, *replies):
     return fake
 
 
-def test_health():
+def test_health(client):
     assert client.get("/health").json() == {"status": "ok"}
 
 
-def test_clear_message_completes_in_one_call(monkeypatch):
+def test_clear_message_completes_in_one_call(client, monkeypatch):
     use_fake_llm(monkeypatch, assessment(True))
 
     res = client.post("/chat", json={"message": "Data Analyst, Bangalore"})
@@ -54,40 +59,64 @@ def test_clear_message_completes_in_one_call(monkeypatch):
     assert body["result"]["market_total"] == 634
 
 
-def test_vague_message_asks_then_resumes_with_answer(monkeypatch):
+def test_cookie_remembers_the_chat_without_session_id(client, monkeypatch):
     fake = use_fake_llm(monkeypatch, assessment(False, ["Which kind of analyst?"]), assessment(True))
 
-    first = client.post("/chat", json={"message": "Analyst in Bangalore"}).json()
-    assert first["status"] == "needs_input"
-    assert first["questions"] == ["Which kind of analyst?"]
+    first = client.post("/chat", json={"message": "Analyst in Bangalore"})
+    assert first.json()["status"] == "needs_input"
+    assert first.cookies.get("session_id") == first.json()["session_id"]  # cookie was set
 
-    second = client.post("/chat", json={"session_id": first["session_id"], "message": "Data analyst"}).json()
+    # no session_id sent: the browser cookie tells the server which chat this is
+    second = client.post("/chat", json={"message": "Data analyst"}).json()
     assert second["status"] == "completed"
-    assert second["session_id"] == first["session_id"]  # same run, resumed
+    assert second["session_id"] == first.json()["session_id"]  # same run, resumed
     assert second["result"]["clarifications"][0]["answer"] == "Data analyst"
-    # the second LLM call must include the user's answer
-    assert "Data analyst" in fake.seen[1][1].content
+    assert "Data analyst" in fake.seen[1][1].content  # the LLM saw the answer
 
 
-def test_free_text_reaches_the_llm(monkeypatch):
+def test_session_id_in_body_still_works(monkeypatch):
+    use_fake_llm(monkeypatch, assessment(False, ["Which kind of analyst?"]), assessment(True))
+    first = TestClient(app).post("/chat", json={"message": "Analyst in Bangalore"}).json()
+
+    # a different client (no cookie) can continue by sending the session_id itself
+    second = TestClient(app).post("/chat", json={"session_id": first["session_id"], "message": "Data analyst"}).json()
+    assert second["status"] == "completed"
+    assert second["session_id"] == first["session_id"]
+
+
+def test_free_text_reaches_the_llm(client, monkeypatch):
     fake = use_fake_llm(monkeypatch, assessment(True))
     client.post("/chat", json={"message": "senior data analyst in Bangalore, remote"})
     assert "senior data analyst in Bangalore, remote" in fake.seen[0][1].content
 
 
-def test_message_after_finished_run_starts_new_session(monkeypatch):
+def test_message_after_finished_run_starts_new_session(client, monkeypatch):
     use_fake_llm(monkeypatch, assessment(True), assessment(True))
     first = client.post("/chat", json={"message": "Data Analyst, Bangalore"}).json()
-    second = client.post("/chat", json={"session_id": first["session_id"], "message": "Data Analyst, Bangalore"}).json()
+    second = client.post("/chat", json={"message": "Data Analyst, Bangalore"}).json()
     assert second["status"] == "completed"
     assert second["session_id"] != first["session_id"]
 
 
-def test_unknown_session_is_404():
-    res = client.post("/chat", json={"session_id": "does-not-exist", "message": "hello"})
-    assert res.status_code == 404
+def test_unknown_session_starts_a_new_chat(client, monkeypatch):
+    use_fake_llm(monkeypatch, assessment(True))
+    res = client.post("/chat", json={"session_id": "forgotten-after-restart", "message": "Data Analyst, Bangalore"})
+    assert res.status_code == 200
+    assert res.json()["session_id"] != "forgotten-after-restart"
 
 
-def test_empty_message_is_rejected():
+def test_reset_starts_a_new_chat(client, monkeypatch):
+    use_fake_llm(monkeypatch, assessment(False, ["Which kind of analyst?"]), assessment(True))
+    first = client.post("/chat", json={"message": "Analyst in Bangalore"}).json()
+    assert first["status"] == "needs_input"
+
+    client.post("/chat/reset")
+
+    # after reset, the message is a NEW request, not the answer to the old question
+    second = client.post("/chat", json={"message": "Data Analyst, Bangalore"}).json()
+    assert second["session_id"] != first["session_id"]
+
+
+def test_empty_message_is_rejected(client):
     assert client.post("/chat", json={"message": "   "}).status_code == 422
     assert client.post("/chat", json={}).status_code == 422
