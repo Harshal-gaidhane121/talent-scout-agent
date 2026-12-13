@@ -124,3 +124,35 @@ def test_one_chat_reply_answers_all_questions():
     assert len(qa) == 1
     assert qa[0].question == "Which engineering? | Which city?"
     assert qa[0].answer == "Software, Austin"
+
+
+# ---- small talk and giving up politely ----
+
+def test_router_small_talk_gets_a_reply():
+    state = {"assessment": make_assessment(False).model_copy(update={"is_hiring_request": False})}
+    assert route_after_assess(state) == "reply_without_search"
+
+
+def test_router_out_of_rounds_without_role_stops():
+    no_role = make_assessment(False, ["Which role?"]).model_copy(update={"interpreted_role": ""})
+    state = {"assessment": no_role, "clarify_rounds": config.MAX_CLARIFY_ROUNDS}
+    assert route_after_assess(state) == "reply_without_search"
+
+
+def test_router_out_of_rounds_without_country_stops():
+    state = {"assessment": make_assessment(False, ["Which city?"], country=None),
+             "clarify_rounds": config.MAX_CLARIFY_ROUNDS}
+    assert route_after_assess(state) == "reply_without_search"
+
+
+def test_small_talk_ends_without_searching(monkeypatch):
+    hello = RequestAssessment(is_hiring_request=False, is_clear=False,
+                              interpreted_role="", interpreted_location="")
+    use_fake_llm(monkeypatch, hello)
+    graph, thread = build_graph(), new_thread()
+
+    out = graph.invoke({"request": HiringRequest(query="hello")}, thread)
+
+    assert "__interrupt__" not in out  # no pause
+    assert out["reply"] == clarify.INTRO_REPLY
+    assert "postings" not in out  # never reached the search

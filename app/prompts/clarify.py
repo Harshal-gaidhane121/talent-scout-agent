@@ -27,11 +27,13 @@ Rules:
 - When is_clear is true, `questions` must be empty. Never pause only for optional details.
 - If you are already asking about something required, you may add ONE optional question about
   seniority or full-time/part-time, ending with "(optional)".
-- If the message is not a hiring request at all (a greeting like "hello", small talk, or "what can
-  you do?"), set is_clear to false and ask ONE question that starts with a short introduction, e.g.:
-  "Hi! I'm your talent-market assistant: I look at real job postings to tell you how many companies
-  are hiring for a role, what they pay and which skills they want. Which role and location should
-  I look at?" """
+- First decide is_hiring_request. If the conversation is not about hiring at all (a greeting like
+  "hello", small talk, "what can you do?", or an unrelated topic), set is_hiring_request to false,
+  is_clear to false, leave questions empty and interpreted_role empty. Another part of the system
+  will reply to the user.
+- Once the user has asked about a role, is_hiring_request stays true, even if a later answer is
+  off-topic: then treat that answer as vague.
+- If you can't tell the role yet, leave interpreted_role empty. Don't invent one."""
 
 ASSESS_USER = """Hiring request:
 {request}

@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.agent.nodes import clarify
+from app.services import adzuna
 from app.schemas.request import RequestAssessment
 from main import app
 
@@ -120,3 +121,35 @@ def test_reset_starts_a_new_chat(client, monkeypatch):
 def test_empty_message_is_rejected(client):
     assert client.post("/chat", json={"message": "   "}).status_code == 422
     assert client.post("/chat", json={}).status_code == 422
+
+
+def small_talk():
+    return RequestAssessment(is_hiring_request=False, is_clear=False,
+                             interpreted_role="", interpreted_location="")
+
+
+def test_hello_five_times_never_searches(client, monkeypatch):
+    use_fake_llm(monkeypatch, *[small_talk()] * 5)
+    searches = []
+    monkeypatch.setattr(adzuna, "load_sample", lambda: searches.append(1) or {"results": []})
+
+    for _ in range(5):
+        body = client.post("/chat", json={"message": "hello"}).json()
+        assert body["status"] == "reply"
+        assert "talent-market assistant" in body["reply"]
+        assert body["result"] is None
+
+    assert searches == []  # the job search was never called
+
+
+def test_still_no_role_after_all_rounds_stops_politely(client, monkeypatch):
+    vague = RequestAssessment(is_clear=False, questions=["Which role?"],
+                              interpreted_role="", interpreted_location="Bangalore", country_code="in")
+    use_fake_llm(monkeypatch, *[vague] * 3)
+
+    client.post("/chat", json={"message": "I want to hire someone in Bangalore"})
+    client.post("/chat", json={"message": "idk"})
+    last = client.post("/chat", json={"message": "whatever"}).json()
+
+    assert last["status"] == "reply"
+    assert "haven't searched anything" in last["reply"]

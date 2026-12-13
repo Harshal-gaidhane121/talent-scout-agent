@@ -31,3 +31,6 @@ class ScoutState(TypedDict, total=False):
     # notes that go into the final brief
     assumptions: Annotated[list[str], operator.add]
     errors: Annotated[list[str], operator.add]
+
+    # set when we end WITHOUT searching (small talk, or still no role/country after all rounds)
+    reply: Optional[str]

@@ -15,15 +15,19 @@ def build_graph(checkpointer=None):
     g.add_node("intake", clarify.intake)
     g.add_node("assess_request", clarify.assess_request)
     g.add_node("ask_user", clarify.ask_user)
+    g.add_node("reply_without_search", clarify.reply_without_search)
     g.add_node("plan_search", search.plan_search)
     g.add_node("fetch_postings", search.fetch_postings)
 
     g.add_edge(START, "intake")
     g.add_edge("intake", "assess_request")
-    # Decision 1: clear -> plan, unclear -> pause and ask
-    g.add_conditional_edges("assess_request", route_after_assess, ["ask_user", "plan_search"])
+    # Decision 1: small talk -> reply, unclear -> pause and ask, clear -> plan
+    g.add_conditional_edges(
+        "assess_request", route_after_assess, ["reply_without_search", "ask_user", "plan_search"]
+    )
     # After the user answers, re-assess with the answers in state
     g.add_edge("ask_user", "assess_request")
+    g.add_edge("reply_without_search", END)
     g.add_edge("plan_search", "fetch_postings")
     g.add_edge("fetch_postings", END)
 

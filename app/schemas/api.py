@@ -14,7 +14,8 @@ class ChatRequest(BaseModel):
 
 class ChatResponse(BaseModel):
     session_id: str  # send this back with your next message to continue the same run
-    status: Literal["needs_input", "completed"]
+    # needs_input = agent asked questions, reply = plain answer (no search), completed = search done
+    status: Literal["needs_input", "reply", "completed"]
     reply: str  # text to show the user
     questions: list[str] = []  # filled when status is "needs_input"
     result: Optional[dict] = None  # filled when status is "completed"

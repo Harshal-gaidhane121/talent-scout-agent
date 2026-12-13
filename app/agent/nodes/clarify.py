@@ -73,6 +73,10 @@ def assess_request(state: ScoutState):
 
 def check_assessment(a: RequestAssessment):
     """Our own checks on the LLM output, because we can't trust it 100%."""
+    if not a.is_hiring_request:
+        # small talk: nothing to ask or search, reply_without_search will answer
+        return a.model_copy(update={"is_clear": False, "questions": []})
+
     questions = [q.strip() for q in a.questions if q and q.strip()]
     questions = questions[:3]  # spec says 1-3 questions
     is_clear = a.is_clear
@@ -134,3 +138,27 @@ def pair_answers(questions, answers, round_no):
         answer = str(answers[i]).strip() if i < len(answers) and answers[i] else ""
         qa_list.append(ClarificationQA(question=question, answer=answer or "(no answer)", round=round_no))
     return qa_list
+
+
+# ---------------- reply_without_search ----------------
+
+INTRO_REPLY = (
+    "Hi! I'm your talent-market assistant. I look at real job postings to tell you how many "
+    "companies are hiring for a role, what they pay and which skills they want. "
+    "Tell me a role and a location, for example: \"Data Analyst in Bangalore\"."
+)
+
+GIVE_UP_REPLY = (
+    "I couldn't work out which role and location to look at, so I haven't searched anything. "
+    "Please start again with a role and a location, for example: \"Data Analyst in Bangalore\"."
+)
+
+
+def reply_without_search(state: ScoutState):
+    """End the run with a message and no search: small talk, or still too vague after all rounds."""
+    if not state["assessment"].is_hiring_request:
+        return {"reply": INTRO_REPLY}
+    return {
+        "reply": GIVE_UP_REPLY,
+        "assumptions": ["Stopped without searching: no role or country after all clarifying rounds."],
+    }

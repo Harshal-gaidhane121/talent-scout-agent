@@ -50,6 +50,10 @@ def build_response(session_id, result):
             reply = "I need a bit more detail:\n" + "\n".join(f"- {q}" for q in questions)
         return {"session_id": session_id, "status": "needs_input", "reply": reply, "questions": questions}
 
+    if result.get("reply"):
+        # the run ended without searching (small talk, or too vague)
+        return {"session_id": session_id, "status": "reply", "reply": result["reply"]}
+
     summary = summarise_result(result)
     reply = (
         f"Found {summary['postings_found']} unique postings for "

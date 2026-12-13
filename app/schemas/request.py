@@ -52,6 +52,11 @@ class ClarificationQA(BaseModel):
 class RequestAssessment(BaseModel):
     """LLM structured output: is the request specific enough to search for?"""
 
+    is_hiring_request: bool = Field(
+        default=True,
+        description="False if the conversation is not about hiring at all (greeting, small talk, "
+        "off-topic). Once the user has asked about a role, it stays true.",
+    )
     is_clear: bool = Field(
         description="True only if the role is a specific occupation AND the location maps to one "
         "searchable place in one supported country."
@@ -65,7 +70,8 @@ class RequestAssessment(BaseModel):
         description="1-3 short, targeted questions for the user. Empty if is_clear is true.",
     )
     interpreted_role: str = Field(
-        description="Best specific job title so far, e.g. 'Software Engineer'."
+        description="Best specific job title so far, e.g. 'Software Engineer'. "
+        "Empty string if the user hasn't said any role yet."
     )
     interpreted_location: str = Field(
         description="Best searchable location so far, e.g. 'Austin, Texas' or 'Texas'."

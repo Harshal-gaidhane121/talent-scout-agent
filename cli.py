@@ -56,6 +56,10 @@ def main() -> None:
     )
     final = run(req)
 
+    if final.get("reply"):
+        print(f"\n{final['reply']}")
+        return
+
     a = final["assessment"]
     print("\n=== Request interpretation ===")
     print(f"Interpreted role:     {a.interpreted_role}")
