@@ -11,6 +11,10 @@ A request is CLEAR when both hold:
    fine. A state or region such as "Texas" is ambiguous: the user may mean the whole state or one
    city. A location with no clear country, or no location at all, is NOT clear.
 
+The request may be a free-text sentence (e.g. "What's the market for a senior React developer in
+Pune, remote?") or separate fields. Extract the role, location, seniority, work mode and currency
+from it into your answer. Only fill seniority, work mode and currency if the user mentioned them.
+
 Rules:
 - Ask only questions whose answer would materially change the search. Ask at most 3. Keep each
   question short and give options where natural ("Software, civil or mechanical engineering?").

@@ -16,6 +16,7 @@ def intake(state: ScoutState):
     """Clean up the request text and start the round counter. No LLM needed here."""
     req = state["request"]
     cleaned = req.model_copy(update={
+        "query": " ".join(req.query.split()) if req.query else None,
         "role": " ".join(req.role.split()),          # removes extra spaces
         "location": " ".join(req.location.split()),
         "currency": req.currency.upper() if req.currency else None,
@@ -58,7 +59,7 @@ def assess_request(state: ScoutState):
         # Don't crash: continue with the request as typed and note it.
         fallback = RequestAssessment(
             is_clear=True,
-            interpreted_role=req.role,
+            interpreted_role=req.role or req.query or "",
             interpreted_location=req.location,
         )
         return {
@@ -116,10 +117,15 @@ def ask_user(state: ScoutState):
 
 
 def pair_answers(questions, answers, round_no):
-    """Match each question with its answer. Answers come as a list (one per question).
-    If we get a single string, it's treated as the answer to the first question."""
+    """Match each question with its answer.
+
+    - A list (one answer per question, e.g. from the CLI) -> one QA per question.
+    - A single string (one chat reply like "Software, Austin") -> one QA holding all
+      the questions, so the LLM sees the reply as answering all of them.
+    """
     if isinstance(answers, str):
-        answers = [answers]
+        reply = answers.strip() or "(no answer)"
+        return [ClarificationQA(question=" | ".join(questions), answer=reply, round=round_no)]
     qa_list = []
     for i, question in enumerate(questions):
         answer = str(answers[i]).strip() if i < len(answers) and answers[i] else ""

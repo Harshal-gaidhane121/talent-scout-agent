@@ -117,3 +117,10 @@ def test_vague_answers_do_not_loop_forever(monkeypatch):
 
     assert "__interrupt__" not in out
     assert any("still ambiguous" in a for a in out["assumptions"])
+
+
+def test_one_chat_reply_answers_all_questions():
+    qa = clarify.pair_answers(["Which engineering?", "Which city?"], "Software, Austin", 1)
+    assert len(qa) == 1
+    assert qa[0].question == "Which engineering? | Which city?"
+    assert qa[0].answer == "Software, Austin"

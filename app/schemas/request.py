@@ -11,16 +11,27 @@ WorkMode = Literal["remote", "onsite", "hybrid"]
 
 
 class HiringRequest(BaseModel):
-    """What the user asked for, exactly as given (never modified by the LLM)."""
+    """What the user asked for, exactly as given (never modified by the LLM).
 
-    role: str
-    location: str
+    The user can type a free-text query ("senior React developer in Pune, remote")
+    or fill the fields directly. The LLM turns either into clean fields in RequestAssessment.
+    """
+
+    query: Optional[str] = None  # free text from the chat box
+    role: str = ""
+    location: str = ""
     seniority: Optional[str] = None
     work_mode: Optional[WorkMode] = None
     currency: Optional[str] = None  # e.g. "INR"; None = use the market's local currency
 
     def as_text(self) -> str:
-        parts = [f"Role: {self.role}", f"Location: {self.location}"]
+        parts = []
+        if self.query:
+            parts.append(f"Request: {self.query}")
+        if self.role:
+            parts.append(f"Role: {self.role}")
+        if self.location:
+            parts.append(f"Location: {self.location}")
         if self.seniority:
             parts.append(f"Seniority: {self.seniority}")
         if self.work_mode:
@@ -66,6 +77,12 @@ class RequestAssessment(BaseModel):
     )
     seniority: Optional[str] = Field(
         default=None, description="junior / mid / senior / lead, if stated or answered."
+    )
+    work_mode: Optional[WorkMode] = Field(
+        default=None, description="remote / onsite / hybrid, only if stated or answered."
+    )
+    currency: Optional[str] = Field(
+        default=None, description="Three-letter currency code (e.g. 'INR', 'USD'), only if the user asked for one."
     )
     assumptions: list[str] = Field(
         default_factory=list,
