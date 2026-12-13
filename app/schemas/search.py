@@ -21,6 +21,11 @@ class SearchPlan(BaseModel):
     )
     max_days_old: int = Field(default=30, description="Only postings from the last N days.")
     target_postings: int = Field(default=100, description="How many postings we'd like to analyse.")
+    use_synonyms: bool = Field(
+        default=False,
+        description="Leave false. The first search uses only the main title; the system turns "
+        "this on if it finds too few postings.",
+    )
     extra_locations: list[str] = Field(
         default_factory=list,
         description="Leave empty. Filled by the system when it widens the search to peer cities.",

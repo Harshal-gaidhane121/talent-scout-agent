@@ -79,6 +79,7 @@ def check_plan(plan: SearchPlan, a: RequestAssessment):
         "country_code": a.country_code,  # always from the assessment, never changed by the planner
         "max_days_old": days,
         "target_postings": min(max(plan.target_postings, 20), 200),
+        "use_synonyms": False,  # first search: main title only
         "extra_locations": [],  # only broaden_search fills this
     })
 
@@ -98,22 +99,39 @@ def run_one_search(call, plan: SearchPlan):
     return search_jobs.invoke(call)  # runs our Python function, returns a ToolMessage
 
 
+def searches_to_run(plan: SearchPlan):
+    """Which (title, location) searches this attempt needs. Each one is one Adzuna call.
+
+    First attempt: only the main title (1 call). Most roles have enough postings from that.
+    Retry 1 (use_synonyms): the main title plus its synonyms, because we had too few.
+    Retry 2 (extra_locations): the main title in each peer city.
+    """
+    main_title = plan.title_variants[0]
+    if plan.extra_locations:
+        return [(main_title, city) for city in plan.extra_locations]
+    if plan.use_synonyms:
+        return [(title, plan.location) for title in plan.title_variants]
+    return [(main_title, plan.location)]
+
+
 def run_searches(plan: SearchPlan):
     """Tool-calling loop.
 
     The LLM asks for a search -> we run it -> we show it the short result ->
-    it asks for the next search or says DONE. At most MAX_TITLE_VARIANTS searches.
+    it asks for the next search or says DONE. At most len(searches_to_run) searches.
     Returns (tool_messages, notes).
     """
+    searches = searches_to_run(plan)
+    search_list = "\n".join(f"- title: {t!r}, location: {loc!r}" for t, loc in searches)
     messages = [
-        SystemMessage(prompts.FETCH_SYSTEM.format(max_calls=config.MAX_TITLE_VARIANTS)),
-        HumanMessage(prompts.FETCH_USER.format(plan=plan.model_dump_json(indent=1))),
+        SystemMessage(prompts.FETCH_SYSTEM.format(max_calls=len(searches))),
+        HumanMessage(prompts.FETCH_USER.format(plan=plan.model_dump_json(indent=1), searches=search_list)),
     ]
     llm = get_fetch_llm()
     results = []
     notes = []
 
-    while len(results) < config.MAX_TITLE_VARIANTS:
+    while len(results) < len(searches):
         try:
             ai_message = llm.invoke(messages)
         except Exception as e:
@@ -124,7 +142,7 @@ def run_searches(plan: SearchPlan):
             break  # the model decided it is done
         messages.append(ai_message)
         for call in calls:
-            if len(results) >= config.MAX_TITLE_VARIANTS:
+            if len(results) >= len(searches):
                 break
             tool_message = run_one_search(call, plan)
             results.append(tool_message)
@@ -132,12 +150,7 @@ def run_searches(plan: SearchPlan):
 
     if not results:
         # the model made no searches at all, so we run the planned searches ourselves
-        if plan.extra_locations:
-            # widened search: the main title in each peer city
-            searches = [(plan.title_variants[0], city) for city in plan.extra_locations]
-        else:
-            searches = [(title, plan.location) for title in plan.title_variants]
-        for i, (title, location) in enumerate(searches[: config.MAX_TITLE_VARIANTS]):
+        for i, (title, location) in enumerate(searches):
             call = {"name": "search_jobs", "args": {"title": title, "location": location},
                     "id": f"fallback-{i}", "type": "tool_call"}
             results.append(run_one_search(call, plan))
@@ -233,7 +246,8 @@ def find_peer_cities(plan: SearchPlan, role: str):
 def broaden_search(state: ScoutState):
     """Widen the search in the order that changes pay the least.
 
-    Retry 1: same titles, same city, look further back in time (30 -> 60 days).
+    Retry 1: same city, add the synonyms of the title (same job, other names)
+             and look further back in time (30 -> 60 days).
     Retry 2: same main title, peer cities of the same tier in the same country.
     We never change the country (currency) and never use a broader job title.
     """
@@ -242,10 +256,15 @@ def broaden_search(state: ScoutState):
     retry = state.get("fetch_attempts", 1)  # fetch ran once -> this is retry 1, twice -> retry 2
 
     if retry == 1:
-        new_plan = plan.model_copy(update={"max_days_old": config.BROADENED_MAX_DAYS_OLD})
+        new_plan = plan.model_copy(update={
+            "max_days_old": config.BROADENED_MAX_DAYS_OLD,
+            "use_synonyms": True,
+        })
+        synonyms = plan.title_variants[1:]
+        added = f"also searched {', '.join(synonyms)} and " if synonyms else ""
         note = (
-            f"Only {found} relevant postings from the last {plan.max_days_old} days; "
-            f"widened to the last {config.BROADENED_MAX_DAYS_OLD} days."
+            f"Only {found} relevant postings for {plan.title_variants[0]} in the last "
+            f"{plan.max_days_old} days; {added}widened to the last {config.BROADENED_MAX_DAYS_OLD} days."
         )
     else:
         peers, how = find_peer_cities(plan, plan.title_variants[0])

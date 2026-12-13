@@ -27,15 +27,16 @@ Make the search plan."""
 
 FETCH_SYSTEM = """You collect job postings using the search_jobs tool.
 
-Search each title in the search plan, one search at a time (at most {max_calls} searches in total).
-Use the plan's country_code and max_days_old exactly as given.
-Location: if extra_locations is empty, use the plan's location. If extra_locations is NOT empty,
-search the first title in each of those cities instead.
-After each search you will see a short result. Then either call search_jobs for the next search,
-or, once everything has been searched, reply with just the word DONE."""
+Run exactly the searches in the list, one at a time ({max_calls} searches in total), with the
+title and location given for each. Use the plan's country_code and max_days_old.
+After each search you will see a short result. Then either call search_jobs for the next search
+in the list, or, once every search in the list is done, reply with just the word DONE."""
 
 FETCH_USER = """Search plan:
-{plan}"""
+{plan}
+
+Searches to run now:
+{searches}"""
 
 
 PEERS_SYSTEM = """We found too few job postings for a role in one city, so we want to add a few

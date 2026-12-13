@@ -170,7 +170,9 @@ def test_fetch_runs_the_searches_the_llm_chose(monkeypatch):
     ]
     monkeypatch.setattr(search, "get_fetch_llm", lambda: FakeLLMSequence(replies))
 
-    out = search.fetch_postings({"search_plan": make_plan(["Data Analyst", "BI Analyst"])})
+    # synonyms turned on (as in retry 1), so both titles should be searched
+    plan = make_plan(["Data Analyst", "BI Analyst"]).model_copy(update={"use_synonyms": True})
+    out = search.fetch_postings({"search_plan": plan})
 
     searches = [line for line in out["fetch_log"] if "SAMPLE FILE" in line]
     assert len(searches) == 2  # the LLM asked for 2 searches, we ran 2
@@ -178,6 +180,20 @@ def test_fetch_runs_the_searches_the_llm_chose(monkeypatch):
     unique_in_sample = len(remove_duplicates([parse_posting(r) for r in load_sample_results()]))
     assert len(out["postings"]) == unique_in_sample
     assert out["fetch_attempts"] == 1
+
+
+def test_first_search_uses_only_the_main_title():
+    plan = make_plan(["Machine Learning Engineer", "ML Engineer", "AI Engineer"])
+    assert search.searches_to_run(plan) == [("Machine Learning Engineer", "Bangalore")]  # 1 API call
+
+
+def test_synonyms_and_peer_cities_searches():
+    plan = make_plan(["Machine Learning Engineer", "ML Engineer"])
+    with_synonyms = plan.model_copy(update={"use_synonyms": True})
+    assert len(search.searches_to_run(with_synonyms)) == 2
+    in_peers = plan.model_copy(update={"extra_locations": ["Pune", "Hyderabad"]})
+    assert search.searches_to_run(in_peers) == [
+        ("Machine Learning Engineer", "Pune"), ("Machine Learning Engineer", "Hyderabad")]
 
 
 def test_fetch_falls_back_when_llm_fails():

@@ -95,6 +95,7 @@ def test_retry_1_looks_further_back_in_time():
     out = search.broaden_search({"search_plan": make_plan(), "postings": postings(5), "fetch_attempts": 1})
     plan = out["search_plan"]
     assert plan.max_days_old == config.BROADENED_MAX_DAYS_OLD
+    assert plan.use_synonyms  # now also search the other names of the job
     assert plan.location == "Bangalore"  # same city
     assert plan.extra_locations == []
 
