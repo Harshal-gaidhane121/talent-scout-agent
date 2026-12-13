@@ -5,7 +5,7 @@ from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
 
 from app.agent.nodes import clarify, search
-from app.agent.routing import route_after_assess
+from app.agent.routing import route_after_assess, route_after_fetch
 from app.agent.state import ScoutState
 
 
@@ -18,6 +18,7 @@ def build_graph(checkpointer=None):
     g.add_node("reply_without_search", clarify.reply_without_search)
     g.add_node("plan_search", search.plan_search)
     g.add_node("fetch_postings", search.fetch_postings)
+    g.add_node("broaden_search", search.broaden_search)
 
     g.add_edge(START, "intake")
     g.add_edge("intake", "assess_request")
@@ -29,7 +30,11 @@ def build_graph(checkpointer=None):
     g.add_edge("ask_user", "assess_request")
     g.add_edge("reply_without_search", END)
     g.add_edge("plan_search", "fetch_postings")
-    g.add_edge("fetch_postings", END)
+    # Decision 2: enough postings -> continue, too few -> widen and fetch again (max 2 retries)
+    g.add_conditional_edges(
+        "fetch_postings", route_after_fetch, {"broaden_search": "broaden_search", "enough": END}
+    )
+    g.add_edge("broaden_search", "fetch_postings")
 
     # The checkpointer saves state after every node under a thread_id.
     # Without it, interrupt() cannot work: there'd be nothing to resume from.

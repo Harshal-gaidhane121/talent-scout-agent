@@ -19,3 +19,4 @@ def stay_offline(monkeypatch):
     monkeypatch.setattr(clarify, "get_assessor", lambda: AlwaysFailsLLM())
     monkeypatch.setattr(search, "get_planner", lambda: AlwaysFailsLLM())
     monkeypatch.setattr(search, "get_fetch_llm", lambda: AlwaysFailsLLM())
+    monkeypatch.setattr(search, "get_peer_llm", lambda: AlwaysFailsLLM())

@@ -30,6 +30,35 @@ def parse_posting(raw):
     )
 
 
+# words that don't change what the job is, so we ignore them when matching titles
+IGNORED_WORDS = {
+    "senior", "sr", "junior", "jr", "lead", "principal", "staff", "associate", "trainee",
+    "intern", "i", "ii", "iii", "iv", "the", "a", "an", "of", "and", "for", "in",
+}
+
+
+def key_words(title):
+    words = re.findall(r"[a-z0-9+#]+", title.lower())
+    return {w for w in words if w not in IGNORED_WORDS}
+
+
+def is_relevant(posting_title, search_titles):
+    """True if the posting's title contains all key words of at least one of our search titles.
+
+    "Senior Data Analyst - Reporting" matches "Data Analyst".
+    "Sales Executive" (returned because its description mentions data) does not.
+    "Frontend Developer" never matches "Machine Learning Engineer".
+    """
+    words = key_words(posting_title)
+    # also accept plurals: "analysts" counts as "analyst"
+    words = words | {w[:-1] for w in words if w.endswith("s")}
+    for title in search_titles:
+        needed = key_words(title)
+        if needed and needed.issubset(words):
+            return True
+    return False
+
+
 def remove_duplicates(postings):
     """Keep each job once.
 

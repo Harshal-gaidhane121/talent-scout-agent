@@ -78,6 +78,7 @@ def summarise_result(result):
         "clarifications": [qa.model_dump() for qa in result.get("clarifications", [])],
         "search_plan": plan.model_dump() if plan else None,
         "market_total": result.get("market_total", 0),
+        "fetch_attempts": result.get("fetch_attempts", 0),  # 1 = no widening needed
         "postings_found": len(postings),
         "sample_postings": [
             {"title": p.title, "company": p.company, "location": p.location, "url": p.url}

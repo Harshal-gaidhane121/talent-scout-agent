@@ -9,8 +9,8 @@ class SearchPlan(BaseModel):
     """LLM structured output: how we will search for postings."""
 
     title_variants: list[str] = Field(
-        description="1-3 job titles employers actually use for this role in this market, "
-        "most common first. E.g. ['Data Analyst', 'Business Analyst', 'Data Analytics Specialist']."
+        description="1-3 job titles employers actually use for this exact role in this market, "
+        "most common first. E.g. ['Machine Learning Engineer', 'ML Engineer', 'AI Engineer']."
     )
     location: str = Field(
         description="City or region to search, e.g. 'Bangalore' or 'Texas'. "
@@ -21,6 +21,18 @@ class SearchPlan(BaseModel):
     )
     max_days_old: int = Field(default=30, description="Only postings from the last N days.")
     target_postings: int = Field(default=100, description="How many postings we'd like to analyse.")
+    extra_locations: list[str] = Field(
+        default_factory=list,
+        description="Leave empty. Filled by the system when it widens the search to peer cities.",
+    )
+
+
+class PeerCities(BaseModel):
+    """LLM structured output: cities with similar pay levels, used to widen a thin search."""
+
+    cities: list[str] = Field(
+        description="Up to 3 cities in the SAME country where pay for this role is similar."
+    )
 
 
 class Posting(BaseModel):

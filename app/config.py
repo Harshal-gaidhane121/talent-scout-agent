@@ -17,6 +17,13 @@ MAX_CLARIFY_ROUNDS = 2  # after 2 rounds of questions we proceed with stated ass
 DEFAULT_MAX_DAYS_OLD = 30  # only look at postings from the last 30 days by default
 MAX_TITLE_VARIANTS = 3  # at most 3 job titles per search (also limits API calls)
 
+# --- Enough postings? / broadening -------------------------------------
+# Below 25 postings, medians and skill percentages are too easy to swing by a few postings.
+MIN_RELEVANT_POSTINGS = int(os.getenv("MIN_RELEVANT_POSTINGS", "25"))
+MAX_BROADEN_RETRIES = 2  # spec: broaden at most twice, then continue with what we have
+BROADENED_MAX_DAYS_OLD = 60  # retry 1: look further back in time (pay barely changes in a month)
+MAX_PEER_CITIES = 3  # retry 2: search up to 3 cities of the same tier
+
 # --- Jobs data ---------------------------------------------------------
 # "sample" = read saved postings from tests/fixtures (free, for development)
 # "adzuna" = real API calls (we only have a few, use for final testing)

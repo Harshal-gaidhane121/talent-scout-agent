@@ -7,10 +7,11 @@ from app.agent.nodes.clarify import format_qa
 from app.agent.state import ScoutState
 from app.prompts import search as prompts
 from app.schemas.request import RequestAssessment
-from app.schemas.search import SearchPlan
+from app.schemas.search import PeerCities, SearchPlan
 from app.services.llm import get_llm, get_structured_llm
 from app.tools.search_jobs import search_jobs
-from app.utils.postings import remove_duplicates
+from app.utils import city_tiers
+from app.utils.postings import is_relevant, remove_duplicates
 
 
 # ---------------- plan_search ----------------
@@ -78,6 +79,7 @@ def check_plan(plan: SearchPlan, a: RequestAssessment):
         "country_code": a.country_code,  # always from the assessment, never changed by the planner
         "max_days_old": days,
         "target_postings": min(max(plan.target_postings, 20), 200),
+        "extra_locations": [],  # only broaden_search fills this
     })
 
 
@@ -129,9 +131,15 @@ def run_searches(plan: SearchPlan):
             messages.append(tool_message)  # the model sees only the short text, not the postings
 
     if not results:
-        # the model made no searches at all, so we search each planned title ourselves
-        for i, title in enumerate(plan.title_variants):
-            call = {"name": "search_jobs", "args": {"title": title}, "id": f"fallback-{i}", "type": "tool_call"}
+        # the model made no searches at all, so we run the planned searches ourselves
+        if plan.extra_locations:
+            # widened search: the main title in each peer city
+            searches = [(plan.title_variants[0], city) for city in plan.extra_locations]
+        else:
+            searches = [(title, plan.location) for title in plan.title_variants]
+        for i, (title, location) in enumerate(searches[: config.MAX_TITLE_VARIANTS]):
+            call = {"name": "search_jobs", "args": {"title": title, "location": location},
+                    "id": f"fallback-{i}", "type": "tool_call"}
             results.append(run_one_search(call, plan))
         notes.append("LLM made no tool calls; searched each planned title directly")
 
@@ -164,10 +172,12 @@ def fetch_postings(state: ScoutState):
         if result["error"]:
             errors.append(result["error"])
 
-    all_postings = remove_duplicates(old_postings + new_postings)
+    # keep only postings whose title really is this job (Adzuna also matches descriptions)
+    relevant = [p for p in new_postings if is_relevant(p.title, plan.title_variants)]
+    all_postings = remove_duplicates(old_postings + relevant)
     log.append(
-        f"attempt {attempt}: {len(new_postings)} fetched, "
-        f"{len(all_postings)} unique postings after removing duplicates"
+        f"attempt {attempt}: {len(new_postings)} fetched, {len(new_postings) - len(relevant)} dropped "
+        f"as a different job, {len(all_postings)} unique relevant postings in total"
     )
 
     update = {
@@ -176,6 +186,74 @@ def fetch_postings(state: ScoutState):
         "fetch_attempts": attempt,
         "fetch_log": log,
     }
+    if len(all_postings) < config.MIN_RELEVANT_POSTINGS and attempt > config.MAX_BROADEN_RETRIES:
+        # spec: after the retries, continue with what we have and say so
+        update["assumptions"] = [
+            f"Only {len(all_postings)} relevant postings found even after widening the search "
+            f"{config.MAX_BROADEN_RETRIES} times; results are directional."
+        ]
     if errors:
         update["errors"] = errors
     return update
+
+
+# ---------------- broaden_search ----------------
+
+def get_peer_llm():
+    # separate function so tests can replace it with a fake LLM
+    return get_structured_llm(PeerCities)
+
+
+def find_peer_cities(plan: SearchPlan, role: str):
+    """Cities with similar pay in the same country. Returns (cities, how_we_chose_them)."""
+    if not plan.location:
+        return [], "already searching the whole country"
+
+    # India: use the official city tiers (HRA classification)
+    if plan.country_code == "in":
+        peers = city_tiers.peer_cities(plan.location, config.MAX_PEER_CITIES)
+        if peers:
+            return peers, f"same {city_tiers.tier_name(plan.location)} cities as {plan.location}"
+
+    # other countries (or a city not in our lists): ask the LLM for similar cities
+    messages = [
+        SystemMessage(prompts.PEERS_SYSTEM),
+        HumanMessage(prompts.PEERS_USER.format(role=role, location=plan.location, country=plan.country_code)),
+    ]
+    try:
+        result = get_peer_llm().invoke(messages)
+    except Exception as e:
+        return [], f"could not find peer cities (LLM failed: {type(e).__name__})"
+
+    original = plan.location.split(",")[0].strip().lower()
+    peers = [c.strip() for c in result.cities if c.strip() and c.strip().lower() != original]
+    return peers[: config.MAX_PEER_CITIES], f"cities with similar pay to {plan.location}, suggested by the LLM"
+
+
+def broaden_search(state: ScoutState):
+    """Widen the search in the order that changes pay the least.
+
+    Retry 1: same titles, same city, look further back in time (30 -> 60 days).
+    Retry 2: same main title, peer cities of the same tier in the same country.
+    We never change the country (currency) and never use a broader job title.
+    """
+    plan = state["search_plan"]
+    found = len(state.get("postings", []))
+    retry = state.get("fetch_attempts", 1)  # fetch ran once -> this is retry 1, twice -> retry 2
+
+    if retry == 1:
+        new_plan = plan.model_copy(update={"max_days_old": config.BROADENED_MAX_DAYS_OLD})
+        note = (
+            f"Only {found} relevant postings from the last {plan.max_days_old} days; "
+            f"widened to the last {config.BROADENED_MAX_DAYS_OLD} days."
+        )
+    else:
+        peers, how = find_peer_cities(plan, plan.title_variants[0])
+        if peers:
+            new_plan = plan.model_copy(update={"extra_locations": peers})
+            note = f"Still only {found} relevant postings; added {', '.join(peers)} ({how})."
+        else:
+            new_plan = plan
+            note = f"Still only {found} relevant postings; could not widen the location ({how})."
+
+    return {"search_plan": new_plan, "assumptions": [note], "fetch_log": [f"broaden: {note}"]}

@@ -26,3 +26,22 @@ def route_after_assess(state: ScoutState) -> str:
     if a.interpreted_role and a.country_code:
         return "plan_search"
     return "reply_without_search"
+
+
+def route_after_fetch(state: ScoutState) -> str:
+    """Decision 2: do we have enough relevant postings, or do we widen the search?
+
+    "enough"         -> enough postings, or retries used up (continue with what we have)
+    "broaden_search" -> too few postings and we still have retries left
+    """
+    if not state["search_plan"].country_code:
+        return "enough"  # nothing was searched (no supported country), widening won't help
+
+    if len(state.get("postings", [])) >= config.MIN_RELEVANT_POSTINGS:
+        return "enough"
+
+    # fetch has run fetch_attempts times; the first run is not a retry
+    retries_done = state.get("fetch_attempts", 1) - 1
+    if retries_done < config.MAX_BROADEN_RETRIES:
+        return "broaden_search"
+    return "enough"
