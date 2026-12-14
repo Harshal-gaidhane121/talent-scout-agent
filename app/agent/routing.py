@@ -7,11 +7,15 @@ from app.agent.state import ScoutState
 def route_after_assess(state: ScoutState) -> str:
     """Decides where to go after assess_request.
 
+    "answer_followup"      -> a question about the last brief in this chat, answered from it
     "reply_without_search" -> small talk, or too vague to search even after all rounds
     "ask_user"             -> hiring request but unclear, we still have rounds left
     "plan_search"          -> clear, or out of rounds but we know at least role + country
     """
     a = state["assessment"]
+
+    if a.is_followup and state.get("previous_brief"):
+        return "answer_followup"
 
     if not a.is_hiring_request:
         return "reply_without_search"

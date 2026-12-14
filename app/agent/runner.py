@@ -29,14 +29,29 @@ def is_waiting_for_answer(session_id):
     return bool(snapshot.values) and bool(snapshot.next)
 
 
+def last_brief(session_id):
+    """The newest brief from this chat's previous run, so a follow-up question can use it.
+
+    A run that only answered a follow-up has no brief of its own, but it still carries the one it
+    answered from (previous_brief), so the user can ask several follow-ups in a row.
+    """
+    if not session_id:
+        return None
+    values = graph.get_state(thread_config(session_id)).values
+    return values.get("brief") or values.get("previous_brief")
+
+
 def handle_message(session_id, message):
     """One chat turn.
 
     - no session, unknown session, or the old run already finished -> start a new run
+      (it gets the last brief of this chat, in case the message is a follow-up question)
     - session of a paused run -> this message is the answer, resume the run
     """
     resuming = bool(session_id) and is_waiting_for_answer(session_id)
+    previous = None
     if not resuming:
+        previous = last_brief(session_id)
         session_id = str(uuid.uuid4())
 
     run_config = thread_config(session_id)
@@ -50,7 +65,10 @@ def handle_message(session_id, message):
     if resuming:
         result = graph.invoke(Command(resume=message), run_config)
     else:
-        result = graph.invoke({"request": HiringRequest(query=message)}, run_config)
+        start = {"request": HiringRequest(query=message)}
+        if previous:
+            start["previous_brief"] = previous
+        result = graph.invoke(start, run_config)
 
     response = build_response(session_id, result)
     if logger:

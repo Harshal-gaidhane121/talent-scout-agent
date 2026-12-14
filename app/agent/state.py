@@ -43,5 +43,8 @@ class ScoutState(TypedDict, total=False):
     assumptions: Annotated[list[str], operator.add]
     errors: Annotated[list[str], operator.add]
 
-    # set when we end WITHOUT searching (small talk, or still no role/country after all rounds)
+    # set when we end WITHOUT searching (small talk, a follow-up answer, or still too vague)
     reply: Optional[str]
+
+    # the last brief from earlier in this chat, so follow-up questions can be answered from it
+    previous_brief: Optional[MarketBrief]

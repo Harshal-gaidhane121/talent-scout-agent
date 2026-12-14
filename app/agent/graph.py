@@ -4,7 +4,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
 
-from app.agent.nodes import analyse, brief, clarify, search
+from app.agent.nodes import analyse, brief, clarify, followup, search
 from app.agent.routing import after_fetch, route_after_assess
 from app.agent.state import ScoutState
 
@@ -16,6 +16,7 @@ def build_graph(checkpointer=None):
     g.add_node("assess_request", clarify.assess_request)
     g.add_node("ask_user", clarify.ask_user)
     g.add_node("reply_without_search", clarify.reply_without_search)
+    g.add_node("answer_followup", followup.answer_followup)
     g.add_node("plan_search", search.plan_search)
     g.add_node("fetch_postings", search.fetch_postings)
     g.add_node("broaden_search", search.broaden_search)
@@ -25,13 +26,16 @@ def build_graph(checkpointer=None):
 
     g.add_edge(START, "intake")
     g.add_edge("intake", "assess_request")
-    # Decision 1: small talk -> reply, unclear -> pause and ask, clear -> plan
+    # Decision 1: question about the last brief -> answer it, small talk -> reply,
+    # unclear -> pause and ask, clear -> plan
     g.add_conditional_edges(
-        "assess_request", route_after_assess, ["reply_without_search", "ask_user", "plan_search"]
+        "assess_request", route_after_assess,
+        ["answer_followup", "reply_without_search", "ask_user", "plan_search"],
     )
     # After the user answers, re-assess with the answers in state
     g.add_edge("ask_user", "assess_request")
     g.add_edge("reply_without_search", END)
+    g.add_edge("answer_followup", END)
     g.add_edge("plan_search", "fetch_postings")
     # Decision 2: too few postings -> widen and fetch again (max 2 retries),
     # enough -> read skills from all batches in parallel (Send API)

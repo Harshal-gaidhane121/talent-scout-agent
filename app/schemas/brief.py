@@ -46,6 +46,13 @@ class Insight(BaseModel):
     confidence: Confidence  # the lowest confidence among the cited facts, set by Python
 
 
+class FollowupAnswer(BaseModel):
+    """LLM structured output: the answer to a question about the last brief."""
+
+    answer: str = Field(description="2-4 sentences for a recruiter. Copy numbers exactly from the facts.")
+    fact_ids: list[str] = Field(description="Ids of the facts the answer uses. Empty if none apply.")
+
+
 class PostingLink(BaseModel):
     title: str
     company: str

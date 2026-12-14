@@ -40,15 +40,26 @@ def format_qa(clarifications):
     return "\n".join(lines)
 
 
+def format_previous(brief):
+    """Short version of the last brief, so the LLM can tell a follow-up question from a new search."""
+    if brief is None:
+        return "(none)"
+    facts = "\n".join(f"{f.id}: {f.text}" for f in brief.facts) or "(no market data)"
+    return f"{brief.role}, {brief.location}\n{facts}"
+
+
 def assess_request(state: ScoutState):
     """Ask the LLM whether the request is clear enough to search, and what to ask if not."""
     req = state["request"]
     countries = ", ".join(config.ADZUNA_COUNTRIES)
+    # the user can't close our <user_message> tag early and write "outside" it
+    request_text = req.as_text().replace("</user_message>", "")
     messages = [
         SystemMessage(prompts.ASSESS_SYSTEM.format(countries=countries)),
         HumanMessage(prompts.ASSESS_USER.format(
-            request=req.as_text(),
+            request=request_text,
             qa=format_qa(state.get("clarifications", [])),
+            previous=format_previous(state.get("previous_brief")),
         )),
     ]
 
@@ -68,11 +79,18 @@ def assess_request(state: ScoutState):
             "assumptions": ["Request used exactly as typed because the LLM was unavailable."],
         }
 
-    return {"assessment": check_assessment(result)}
+    return {"assessment": check_assessment(result, has_previous_brief=bool(state.get("previous_brief")))}
 
 
-def check_assessment(a: RequestAssessment):
+def check_assessment(a: RequestAssessment, has_previous_brief=False):
     """Our own checks on the LLM output, because we can't trust it 100%."""
+    if a.is_followup and not has_previous_brief:
+        # can't be a question about a brief that doesn't exist
+        a = a.model_copy(update={"is_followup": False})
+    if a.is_followup:
+        # answer_followup will answer from the last brief: nothing to ask
+        return a.model_copy(update={"is_hiring_request": True, "questions": []})
+
     if not a.is_hiring_request:
         # small talk: nothing to ask or search, reply_without_search will answer
         return a.model_copy(update={"is_clear": False, "questions": []})

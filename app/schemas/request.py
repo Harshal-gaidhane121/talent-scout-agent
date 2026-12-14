@@ -57,6 +57,11 @@ class RequestAssessment(BaseModel):
         description="False if the conversation is not about hiring at all (greeting, small talk, "
         "off-topic). Once the user has asked about a role, it stays true.",
     )
+    is_followup: bool = Field(
+        default=False,
+        description="True if the message is a question about the previous brief in this chat that can be "
+        "answered from that brief, with no new search. False if there is no previous brief.",
+    )
     is_clear: bool = Field(
         description="True only if the role is a specific occupation AND the location maps to one "
         "searchable place in one supported country."

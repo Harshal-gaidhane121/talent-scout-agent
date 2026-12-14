@@ -3,7 +3,7 @@
 import pytest
 
 from app import config
-from app.agent.nodes import analyse, brief, clarify, search
+from app.agent.nodes import analyse, brief, clarify, followup, search
 
 
 class AlwaysFailsLLM:
@@ -23,3 +23,4 @@ def stay_offline(monkeypatch, tmp_path):
     monkeypatch.setattr(search, "get_peer_llm", lambda: AlwaysFailsLLM())
     monkeypatch.setattr(analyse, "get_skill_extractor", lambda: AlwaysFailsLLM())
     monkeypatch.setattr(brief, "get_writer", lambda: AlwaysFailsLLM())
+    monkeypatch.setattr(followup, "get_answerer", lambda: AlwaysFailsLLM())
