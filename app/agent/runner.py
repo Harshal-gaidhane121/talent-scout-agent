@@ -10,6 +10,7 @@ from langgraph.types import Command
 
 from app.agent.graph import build_graph
 from app.schemas.request import HiringRequest
+from app.utils.render import to_markdown
 
 graph = build_graph()
 
@@ -55,17 +56,7 @@ def build_response(session_id, result):
         return {"session_id": session_id, "status": "reply", "reply": result["reply"]}
 
     summary = summarise_result(result)
-    reply = (
-        f"Found {summary['postings_found']} unique postings for "
-        f"{summary['role']} in {summary['location']} "
-        f"({summary['market_total']} matching jobs on Adzuna)."
-    )
-    salary = summary["analysis"]["salary"] if summary["analysis"] else None
-    if salary:
-        reply += (
-            f" Median pay {salary['median']:,.0f} {salary['currency']} a year "
-            f"(from {salary['postings_with_salary']} postings that show a salary)."
-        )
+    reply = to_markdown(result["brief"])  # the market brief is the answer
     return {"session_id": session_id, "status": "completed", "reply": reply, "result": summary}
 
 
@@ -93,5 +84,6 @@ def summarise_result(result):
         "fetch_log": result.get("fetch_log", []),
         "assumptions": result.get("assumptions", []),
         "analysis": result["analysis"].model_dump() if result.get("analysis") else None,
+        "brief": result["brief"].model_dump(),
         "errors": result.get("errors", []),
     }

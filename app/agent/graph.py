@@ -4,7 +4,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
 
-from app.agent.nodes import analyse, clarify, search
+from app.agent.nodes import analyse, brief, clarify, search
 from app.agent.routing import after_fetch, route_after_assess
 from app.agent.state import ScoutState
 
@@ -21,6 +21,7 @@ def build_graph(checkpointer=None):
     g.add_node("broaden_search", search.broaden_search)
     g.add_node("extract_skills", analyse.extract_skills)
     g.add_node("compute_stats", analyse.compute_stats)
+    g.add_node("write_brief", brief.write_brief)
 
     g.add_edge(START, "intake")
     g.add_edge("intake", "assess_request")
@@ -40,7 +41,8 @@ def build_graph(checkpointer=None):
     g.add_edge("broaden_search", "fetch_postings")
     # compute_stats waits until every extract_skills batch has finished
     g.add_edge("extract_skills", "compute_stats")
-    g.add_edge("compute_stats", END)
+    g.add_edge("compute_stats", "write_brief")
+    g.add_edge("write_brief", END)
 
     # The checkpointer saves state after every node under a thread_id.
     # Without it, interrupt() cannot work: there'd be nothing to resume from.
@@ -63,6 +65,10 @@ def make_serializer():
         ("app.schemas.analysis", "SkillStat"),
         ("app.schemas.analysis", "DemandStats"),
         ("app.schemas.analysis", "CompanyCount"),
+        ("app.schemas.brief", "MarketBrief"),
+        ("app.schemas.brief", "Fact"),
+        ("app.schemas.brief", "Insight"),
+        ("app.schemas.brief", "PostingLink"),
     ]
     return JsonPlusSerializer(allowed_msgpack_modules=allowed)
 

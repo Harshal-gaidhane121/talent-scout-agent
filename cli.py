@@ -8,12 +8,14 @@ Shows the human-in-the-loop cycle explicitly:
 """
 
 import argparse
+import sys
 import uuid
 
 from langgraph.types import Command
 
 from app.agent.graph import build_graph
 from app.schemas.request import HiringRequest
+from app.utils.render import to_markdown
 
 
 def _ask_in_terminal(payload: dict) -> list[str]:
@@ -89,6 +91,12 @@ def main() -> None:
     for err in final.get("errors", []):
         print(f"  Error: {err}")
 
+    if final.get("brief"):
+        print("\n" + "=" * 70 + "\n")
+        print(to_markdown(final["brief"]))
+
 
 if __name__ == "__main__":
+    # Windows terminals default to an old encoding that can't print every character the LLM writes
+    sys.stdout.reconfigure(encoding="utf-8")
     main()

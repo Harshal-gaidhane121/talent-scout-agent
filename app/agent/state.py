@@ -2,6 +2,7 @@ import operator
 from typing import Annotated, Optional, TypedDict
 
 from app.schemas.analysis import MarketAnalysis, PostingSkills
+from app.schemas.brief import MarketBrief
 from app.schemas.request import ClarificationQA, HiringRequest, RequestAssessment
 from app.schemas.search import Posting, SearchPlan
 
@@ -34,6 +35,9 @@ class ScoutState(TypedDict, total=False):
     skill_role: str  # role name sent along with each batch
     posting_skills: Annotated[list[PostingSkills], operator.add]  # every batch adds its results
     analysis: Optional[MarketAnalysis]  # pay, skills and demand numbers
+
+    # brief step
+    brief: Optional[MarketBrief]  # the final, checked market brief
 
     # notes that go into the final brief
     assumptions: Annotated[list[str], operator.add]
