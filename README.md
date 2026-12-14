@@ -2,7 +2,12 @@
 
 A human-in-the-loop agent built with **LangGraph** and **LangChain** that turns a hiring request
 like *"Data Analyst in Bangalore"* into an evidence-backed **talent market brief**: how many jobs are
-open, what they pay, which skills employers ask for, and what that means for a recruiter.
+open, what they pay, which skills employers ask for, and how hard the role will be to hire.
+
+The brief is written for the recruiter: a hiring outlook (Favourable, Competitive or Hard to fill) with a
+one-line reason, a short summary, recommendations (job title, salary band, skills to lead the job description
+with), key findings each tagged with confidence and the number of postings behind it, and a short "About this
+data" section (postings analysed, questions asked and answers, assumptions).
 
 If the request is vague (*"Engineer, Texas"*), the agent **pauses and asks** which kind of engineer and
 which city, then **resumes** with the answers. Every number in the brief is calculated in Python from
@@ -44,7 +49,7 @@ flowchart TD
 | `broaden_search` | Too few relevant postings? Widen in the order that changes pay the least: **retry 1** synonyms + 60 days instead of 30, **retry 2** cities of the same tier in the same country. Never another country (currency). |
 | `extract_skills` | Postings are split into batches of 10, sent **in parallel** with the Send API to a smaller model. |
 | `compute_stats` | Median and middle-50% pay, skill shares, demand, confidence. All plain Python. |
-| `write_brief` | Python turns numbers into numbered facts (F1, F2...). The LLM writes a Pydantic `MarketBrief` citing fact ids. Python drops any insight with no evidence or with a number not in its facts, and sets confidence itself. |
+| `write_brief` | Python turns numbers into numbered facts (F1, F2...). The LLM writes a Pydantic `BriefDraft`: summary, findings citing fact ids, and a one-line reason for the hiring outlook. The outlook label itself is set by a Python rule (see design decisions). Python drops any finding with no evidence or with a number not in its facts, and sets the confidence and posting count itself. The recommendations (most common job title, middle-half salary band, top skills) are calculated in Python. The fact ids stay in the JSON so every number can be traced to postings; the Markdown shows the reader only plain text. |
 
 ## Run it
 
@@ -60,7 +65,9 @@ copy .env.example .env
 Then put your keys in `.env`:
 
 - `GROQ_API_KEY`: free at [console.groq.com](https://console.groq.com/keys). **This is all you need to try it**:
-  with `JOBS_SOURCE=sample` (the default) the agent reads 50 saved Data Analyst postings instead of calling Adzuna.
+  with `JOBS_SOURCE=sample` (the default) the agent reads 50 saved Data Analyst postings from Bangalore instead
+  of calling Adzuna. Sample mode only answers searches for Bangalore; any other city gets no postings, so it
+  never shows Bangalore's numbers under another city's name.
 - `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` and `JOBS_SOURCE=adzuna` for live job data ([developer.adzuna.com](https://developer.adzuna.com/signup)).
 
 **Web chat (API + Streamlit page), two terminals:**
@@ -87,7 +94,7 @@ next message answers the agent's questions. Response `status` is `needs_input`, 
 order with what it changed, every prompt sent to the LLM with its answer, and every job search. If the agent pauses
 to ask something, the answer and the rest of the run go into the same file. Turn it off with `SAVE_RUN_LOGS=false`.
 
-**Tests** (no API calls, LLMs are faked): `.venv\Scripts\python -m pytest tests -q` (117 tests).
+**Tests** (no API calls, LLMs are faked): `.venv\Scripts\python -m pytest tests -q` (147 tests).
 
 ## Assessment checklist
 
@@ -114,9 +121,18 @@ to ask something, the answer and the rest of the run go into the same file. Turn
   brief.
 
 - **Python does the numbers, the LLM does the words.** Pay, counts and percentages are calculated in
-  [utils/stats.py](app/utils/stats.py). The brief writer only sees numbered facts and must cite them; an insight
+  [utils/stats.py](app/utils/stats.py). The brief writer only sees numbered facts and must cite them; a finding
   with a number that isn't in its facts is dropped (this caught *"over 600 roles"* for 634 and *"13%"* for 12.5%).
   The same number in another unit is allowed (*925k* = *9.25 lakh* = *925,000*).
+- **Hiring outlook by a fixed rule, not the LLM.** In testing the LLM gave the same numbers "Favourable" once and
+  "Competitive" the next time, so Python decides: Hard to fill = at least 300 open jobs and at least 40% posted in
+  the last 7 days; Competitive = at least 10 companies hiring or at least 25% posted in the last 7 days; otherwise
+  Favourable. The LLM only writes the reason. This measures demand only: the job data has nothing on how many
+  candidates there are.
+- **Intake that talks like a person.** Obvious typos and near-miss role names are fixed and noted ("data
+  analysis" is read as Data Analyst). If the user asks something while the agent is waiting for an answer
+  ("which cities do you have?"), it answers and asks again, and that doesn't use up a clarifying round. A place
+  outside the 19 supported countries gets one plain message with the country names.
 - **Confidence by sample size, per insight.** 30+ data points = high, 10-29 = medium, under 10 = low; one level
   lower if postings from peer cities were added. ~30 is the usual rule of thumb: at 30 a percentage is accurate to
   about ±18 points, at 10 only about ±31. Pay confidence counts only postings that show a salary.
@@ -129,8 +145,15 @@ to ask something, the answer and the rest of the run go into the same file. Turn
   7 API calls; title-only search returned 0 other jobs in 1 call. Synonyms are only searched when data is thin.
   Small talk gets one call to the smaller model and never searches. The simple skill extraction uses the smaller
   model too. Adzuna responses are cached for 24 hours (`CACHE_TTL_HOURS`) because postings change daily.
+- **Token budget.** Groq's free tier allows about 200k tokens per model per day, and testing used that up in an
+  hour, so: the gpt-oss models run with low reasoning effort (their hidden "thinking" counts as tokens), each
+  answer is capped at 2,000 tokens, the skill step gets only the title and the cleaned description, and the
+  skills found in each posting are saved in `.data/skills`, so a posting is never sent to the LLM twice. Every
+  run reports the tokens it used (in the API response, the run log, the CLI and under each answer on the page).
 - **Fail soft.** If an LLM step fails, the run continues: a plain search plan, direct searches, a brief listed
-  straight from the facts; a failed skill batch is left out. Every problem is written into the brief's run notes.
+  straight from the facts with a simple rule for the outlook; a failed skill batch is left out and skill shares
+  are counted only over the postings that were read. Problems are kept in the brief JSON (`problems`), and what
+  the checks removed is in `corrections`.
 
 ## Project structure
 
@@ -148,14 +171,20 @@ app/
   tools/              search_jobs.py: the @tool the LLM calls
   utils/              postings (parse, filter, dedupe), stats, facts, render (Markdown), city_tiers
 samples/              two live runs: .md brief + .json data
-tests/                117 tests, fake LLMs, no API calls
+tests/                147 tests, fake LLMs, no API calls
 ```
 
 ## Limitations
 
 - Adzuna returns only the first ~500 characters of each description, so skill shares are low and mostly
   directional; the brief says so instead of inventing must-haves.
-- Few postings show a salary (3 of 50 for Data Analyst in Bangalore), so pay is often low confidence.
+- Skill counts can change a little between runs on the same postings (e.g. AI in 20.5% of postings in one run,
+  13.6% in the next), because an LLM reads the skills from short snippets. Pay and demand numbers don't change.
+- Few postings show a salary (3 of 50 for Data Analyst in Bangalore), so pay is often low confidence. Salaries
+  under a tenth or over ten times the median (e.g. INR 100 a year) are treated as typos, left out and listed in
+  the run notes.
+- Pay is not split by experience: Adzuna has no experience field, so the band mixes junior and senior postings.
+  It shows what employers advertise for the role in that city, not an offer for one candidate.
 - One data source. Adding a second (e.g. JSearch) would need duplicate matching across sources.
 - The checkpointer and chat memory are in memory: a server restart forgets paused chats and what the user said,
   and history is not kept after a page refresh.

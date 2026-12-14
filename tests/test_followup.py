@@ -29,8 +29,10 @@ def make_brief():
     return MarketBrief(
         role="Data Analyst", location="Bangalore", currency="INR", summary="...",
         facts=[
-            Fact(id="F1", topic="pay", text="Median posted pay is INR 925,000 a year.", confidence="medium"),
-            Fact(id="F2", topic="skills", text="SQL is asked for in 16 of 48 postings (33.3%).", confidence="high"),
+            Fact(id="F1", topic="pay", text="Median posted pay is INR 925,000 a year.", confidence="medium",
+                 based_on=26, based_on_kind="salaries"),
+            Fact(id="F2", topic="skills", text="SQL is asked for in 16 of 48 postings (33.3%).", confidence="high",
+                 based_on=48),
         ],
     )
 
@@ -66,7 +68,7 @@ def test_answer_cites_its_facts(monkeypatch):
     out = followup.answer_followup(followup_state())
 
     assert "INR 925,000" in out["reply"]
-    assert "medium confidence; evidence: F1" in out["reply"]
+    assert "(medium confidence, 26 salaries)" in out["reply"]
 
 
 def test_answer_with_a_made_up_number_is_replaced(monkeypatch):
@@ -149,18 +151,18 @@ def test_numbers_from_the_brief_are_kept_even_if_not_cited(monkeypatch):
     out = followup.answer_followup(followup_state("What about 4 years of experience?"))
 
     assert "INR 925,000" in out["reply"]
-    assert "evidence: F1" in out["reply"]  # Python found the fact itself
+    assert "(medium confidence, 26 salaries)" in out["reply"]  # Python found the fact itself
 
 
 def test_small_numbers_do_not_pull_in_unrelated_evidence(monkeypatch):
     reply = FollowupAnswer(answer="The brief doesn't show pay for 4 years of experience.", fact_ids=[])
     monkeypatch.setattr(followup, "get_answerer", lambda: FakeLLM(reply))
     out = followup.answer_followup(followup_state())
-    assert "evidence" not in out["reply"]
+    assert "confidence" not in out["reply"]
 
 
 def test_cited_facts_are_not_extended(monkeypatch):
     reply = FollowupAnswer(answer="Pay is INR 925,000 and SQL is in 16 of 48 postings.", fact_ids=["F1"])
     monkeypatch.setattr(followup, "get_answerer", lambda: FakeLLM(reply))
     out = followup.answer_followup(followup_state())
-    assert "evidence: F1]" in out["reply"]
+    assert "(medium confidence, 26 salaries)" in out["reply"]  # only F1, not F2

@@ -53,6 +53,13 @@ def salary_stats(postings, currency, used_peer_cities=False):
     if not paid:
         return None
 
+    # Some postings have impossible salaries (INR 100 a year is a typo or a monthly/hourly figure).
+    # One such value would pull the whole range down, so drop salaries far away from the median.
+    middle = statistics.median(pay for _, pay in paid)
+    factor = config.SALARY_OUTLIER_FACTOR
+    left_out = sorted(pay for _, pay in paid if not middle / factor <= pay <= middle * factor)
+    paid = [(pid, pay) for pid, pay in paid if middle / factor <= pay <= middle * factor]
+
     values = sorted(pay for _, pay in paid)
     if len(values) >= 2:
         # quantiles(n=4) gives the 3 cut points: 25%, 50%, 75%
@@ -70,6 +77,7 @@ def salary_stats(postings, currency, used_peer_cities=False):
         highest=round(values[-1]),
         confidence=confidence_for(len(values), used_peer_cities),
         posting_ids=[pid for pid, _ in paid],
+        left_out=left_out,
     )
 
 

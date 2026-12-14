@@ -42,7 +42,8 @@ def send_to_agent(text):
         return {"role": "assistant", "content": f"Something went wrong on the server ({response.status_code}). Please try again."}
 
     body = response.json()
-    return {"role": "assistant", "content": body["reply"], "status": body["status"], "result": body.get("result")}
+    return {"role": "assistant", "content": body["reply"], "status": body["status"], "result": body.get("result"),
+            "tokens": body.get("tokens_used", 0)}
 
 
 def smaller_headings(markdown):
@@ -56,16 +57,13 @@ def smaller_headings(markdown):
 
 
 def show_downloads(message, index):
-    """Download buttons and details under a finished brief."""
+    """Download buttons under a finished brief. The JSON has everything: evidence, search plan, postings."""
     brief = message["result"]["brief"]
     name = f"brief_{brief['role']}_{brief['location']}".replace(" ", "_").replace(",", "").lower()
     left, right = st.columns(2)
     left.download_button("Download brief (.md)", message["content"], file_name=f"{name}.md", key=f"md{index}")
     right.download_button("Download data (.json)", json.dumps(message["result"], indent=2),
                           file_name=f"{name}.json", key=f"json{index}")
-    with st.expander("Show details (search plan, postings found, run log)"):
-        details = {k: v for k, v in message["result"].items() if k not in ("brief", "analysis")}
-        st.json(details)
 
 
 # ---------------- page ----------------
@@ -95,6 +93,8 @@ for i, message in enumerate(st.session_state.messages):
             show_downloads(message, i)  # the downloaded .md keeps the normal headings
         else:
             st.markdown(message["content"])
+        if message.get("tokens"):
+            st.caption(f"Used {message['tokens']:,} LLM tokens")
 
 text = st.chat_input("e.g. Data Analyst in Bangalore")
 if text:

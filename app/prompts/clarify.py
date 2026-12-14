@@ -22,8 +22,14 @@ Rules:
   "whatever"), do NOT ask the same question again: pick the most common interpretation and record
   it under assumptions.
 - Never ask about things the user already stated.
-- Supported countries (two-letter codes): {countries}. If the location is in another country, the
-  request is not clear: ask the user to pick a market from the supported list.
+- Fix obvious spelling mistakes and near-miss role names yourself instead of asking, and record each fix
+  in assumptions: "data analysis" -> Data Analyst, "python dev" -> Python Developer, "banglore" -> Bangalore.
+  Only ask about the role when it really covers different jobs, like "Engineer" or "Analyst".
+- If the user's latest message asks you something instead of answering (for example "which cities do you
+  have?"), answer it in answer_to_user and ask your question again. You can search any city or region in
+  the supported countries.
+- Supported countries: {countries}. If the location is in another country, the request is not clear.
+  Python adds the question about the country, so don't ask it yourself.
 - When is_clear is true, `questions` must be empty. Never pause only for optional details.
 - If you are already asking about something required, you may add ONE optional question about
   seniority or full-time/part-time, ending with "(optional)".

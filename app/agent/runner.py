@@ -13,6 +13,7 @@ from app.agent.graph import build_graph
 from app.schemas.request import HiringRequest
 from app.utils.render import to_markdown
 from app.utils.run_log import RunLogger
+from app.utils.tokens import TokenCounter
 
 graph = build_graph()
 
@@ -63,11 +64,13 @@ def handle_message(session_id, message):
         session_id = str(uuid.uuid4())
 
     run_config = thread_config(session_id)
+    # callbacks are handed down to every node, LLM call and tool call of this run
+    tokens = TokenCounter()
+    run_config["callbacks"] = [tokens]
     logger = None
     if config.SAVE_RUN_LOGS:
-        # the logger is handed down to every node, LLM call and tool call of this run
         logger = RunLogger(session_id)
-        run_config["callbacks"] = [logger]
+        run_config["callbacks"].append(logger)
         logger.user_message(message, resuming)
 
     if resuming:
@@ -81,9 +84,10 @@ def handle_message(session_id, message):
         result = graph.invoke(start, run_config)
 
     response = build_response(session_id, result)
+    response["tokens_used"] = tokens.total
     chat_memory[session_id] = remember(history, message, response)
     if logger:
-        logger.finished(response["status"], response["reply"])
+        logger.finished(response["status"], response["reply"], tokens.summary())
     return response
 
 
@@ -100,11 +104,15 @@ def remember(history, message, response):
 
 def build_response(session_id, result):
     if result.get("__interrupt__"):
-        questions = result["__interrupt__"][0].value["questions"]
+        payload = result["__interrupt__"][0].value
+        questions = payload["questions"]
         if len(questions) == 1:
             reply = questions[0]
         else:
             reply = "I need a bit more detail:\n" + "\n".join(f"- {q}" for q in questions)
+        if payload.get("note"):
+            # the user asked us something: answer first, then ask again
+            reply = payload["note"] + "\n\n" + reply
         return {"session_id": session_id, "status": "needs_input", "reply": reply, "questions": questions}
 
     if result.get("reply"):

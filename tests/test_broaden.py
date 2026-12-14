@@ -142,4 +142,4 @@ def test_graph_broadens_twice_then_continues(monkeypatch):
     assert out["search_plan"].max_days_old == config.BROADENED_MAX_DAYS_OLD
     assert out["search_plan"].extra_locations == ["Hyderabad", "Pune", "Mumbai"]
     assert any("Hyderabad" in line for line in out["fetch_log"])  # peer cities were searched
-    assert any("results are directional" in a for a in out["assumptions"])  # said so
+    assert any("even after widening the search" in a for a in out["assumptions"])  # said so

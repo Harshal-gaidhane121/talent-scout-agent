@@ -22,10 +22,13 @@ from app.agent.runner import summarise_result
 from app.schemas.request import HiringRequest
 from app.utils.render import to_markdown
 from app.utils.run_log import RunLogger
+from app.utils.tokens import TokenCounter
 
 
 def _ask_in_terminal(payload: dict) -> list[str]:
     print(f"\n--- The agent needs more detail (round {payload['round']}) ---")
+    if payload.get("note"):
+        print(payload["note"])
     answers = []
     for i, q in enumerate(payload["questions"], 1):
         answers.append(input(f"Q{i}. {q}\n> "))
@@ -37,11 +40,12 @@ def run(request: HiringRequest) -> dict:
     # One thread_id = one run. The checkpointer stores this run's state under it,
     # which is how the resume call finds the paused run again.
     thread_id = str(uuid.uuid4())
-    config = {"configurable": {"thread_id": thread_id}}
+    tokens = TokenCounter()
+    config = {"configurable": {"thread_id": thread_id}, "callbacks": [tokens]}
     logger = None
     if settings.SAVE_RUN_LOGS:
         logger = RunLogger(thread_id)
-        config["callbacks"] = [logger]
+        config["callbacks"].append(logger)
         logger.user_message(request.as_text(), resuming=False)
 
     result = graph.invoke({"request": request}, config)
@@ -52,9 +56,11 @@ def run(request: HiringRequest) -> dict:
             logger.user_message(answers, resuming=True)
         result = graph.invoke(Command(resume=answers), config)  # same thread_id -> resumes
 
+    print(f"\nThis run used {tokens.summary()}.")
     if logger:
-        logger.finished("completed" if result.get("brief") else "reply", result.get("reply") or "brief written")
-        print(f"\nFull log of this run: {logger.path}")
+        logger.finished("completed" if result.get("brief") else "reply", result.get("reply") or "brief written",
+                        tokens.summary())
+        print(f"Full log of this run: {logger.path}")
     return result
 
 

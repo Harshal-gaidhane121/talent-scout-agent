@@ -201,10 +201,13 @@ def fetch_postings(state: ScoutState):
     }
     if len(all_postings) < config.MIN_RELEVANT_POSTINGS and attempt > config.MAX_BROADEN_RETRIES:
         # spec: after the retries, continue with what we have and say so
-        update["assumptions"] = [
-            f"Only {len(all_postings)} relevant postings found even after widening the search "
-            f"{config.MAX_BROADEN_RETRIES} times; results are directional."
-        ]
+        found = len(all_postings)
+        if found == 0:
+            note = f"No relevant postings were found, even after widening the search {config.MAX_BROADEN_RETRIES} times."
+        else:
+            note = (f"Only {found} relevant postings were found, even after widening the search "
+                    f"{config.MAX_BROADEN_RETRIES} times, so treat the numbers as a rough guide.")
+        update["assumptions"] = [note]
     if errors:
         update["errors"] = errors
     return update
@@ -262,17 +265,20 @@ def broaden_search(state: ScoutState):
         })
         synonyms = plan.title_variants[1:]
         added = f"also searched {', '.join(synonyms)} and " if synonyms else ""
+        how_many = f"Only {found} relevant postings" if found else "No relevant postings"
         note = (
-            f"Only {found} relevant postings for {plan.title_variants[0]} in the last "
+            f"{how_many} for {plan.title_variants[0]} in the last "
             f"{plan.max_days_old} days; {added}widened to the last {config.BROADENED_MAX_DAYS_OLD} days."
         )
     else:
         peers, how = find_peer_cities(plan, plan.title_variants[0])
         if peers:
             new_plan = plan.model_copy(update={"extra_locations": peers})
-            note = f"Still only {found} relevant postings; added {', '.join(peers)} ({how})."
+            still = f"Still only {found} relevant postings" if found else "Still no relevant postings"
+            note = f"{still}; added {', '.join(peers)} ({how})."
         else:
             new_plan = plan
-            note = f"Still only {found} relevant postings; could not widen the location ({how})."
+            still = f"Still only {found} relevant postings" if found else "Still no relevant postings"
+            note = f"{still}; could not widen the location ({how})."
 
     return {"search_plan": new_plan, "assumptions": [note], "fetch_log": [f"broaden: {note}"]}

@@ -4,7 +4,7 @@ FOLLOWUP_SYSTEM = """You answer a recruiter's follow-up question about a talent-
 numbered facts given.
 
 Rules:
-- List the ids of the facts you used in fact_ids.
+- List the ids of the facts you used in fact_ids. Don't write the ids in the answer text.
 - Use only numbers that appear in the facts, copied exactly. Don't round, convert, estimate or add
   numbers from your own knowledge.
 - If the facts don't answer the question (for example pay by years of experience, or a tech stack the

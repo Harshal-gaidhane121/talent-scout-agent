@@ -26,6 +26,9 @@ def route_after_assess(state: ScoutState) -> str:
     # not clear: ask the user, but only up to MAX_CLARIFY_ROUNDS times
     if state.get("clarify_rounds", 0) < config.MAX_CLARIFY_ROUNDS:
         return "ask_user"
+    # the user asked us something instead of answering: answer and ask once more (doesn't use a round)
+    if a.answer_to_user and state.get("side_questions", 0) < config.MAX_SIDE_QUESTIONS:
+        return "ask_user"
 
     # asked enough times already: move on with our best guess,
     # but only if we at least know what to search for and where

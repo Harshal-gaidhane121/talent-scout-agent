@@ -1,5 +1,7 @@
 """Clarification step: clean the request, check if it's clear, and pause to ask the user."""
 
+import re
+
 from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.types import interrupt
 
@@ -52,7 +54,7 @@ def format_previous(brief):
 def assess_request(state: ScoutState):
     """Ask the LLM whether the request is clear enough to search, and what to ask if not."""
     req = state["request"]
-    countries = ", ".join(config.ADZUNA_COUNTRIES)
+    countries = ", ".join(f"{name} ({code})" for code, name in config.COUNTRY_NAMES.items())
     # the user can't close our <user_message> tag early and write "outside" it
     request_text = req.as_text().replace("</user_message>", "")
     messages = [
@@ -67,8 +69,15 @@ def assess_request(state: ScoutState):
     try:
         result = get_assessor().invoke(messages)
     except Exception as e:
-        # LLM failed even after retries and the backup model.
-        # Don't crash: continue with the request as typed and note it.
+        # LLM failed even after retries and the backup model. Don't crash.
+        error = f"assess_request: LLM failed ({type(e).__name__})"
+        if not req.location:
+            # a chat message: without the LLM we can't tell the role and city apart, and searching
+            # anyway gives an empty brief. So say so honestly and stop.
+            unknown = RequestAssessment(is_hiring_request=False, is_clear=False,
+                                        interpreted_role="", interpreted_location="")
+            return {"assessment": unknown, "reply": BUSY_REPLY, "errors": [error + ", asked the user to retry"]}
+        # role and location were given as separate fields (CLI): continue with them as typed
         fallback = RequestAssessment(
             is_clear=True,
             interpreted_role=req.role or req.query or "",
@@ -76,11 +85,32 @@ def assess_request(state: ScoutState):
         )
         return {
             "assessment": fallback,
-            "errors": [f"assess_request: LLM failed ({type(e).__name__}), used request as typed"],
+            "errors": [error + ", used request as typed"],
             "assumptions": ["Request used exactly as typed because the LLM was unavailable."],
         }
 
-    return {"assessment": check_assessment(result, has_previous_brief=bool(state.get("previous_brief")))}
+    checked = check_assessment(result, has_previous_brief=bool(state.get("previous_brief")))
+    # the answer to a user's side question is free text: same checks as small talk (no made-up numbers)
+    if checked.answer_to_user and check_chat_reply(checked.answer_to_user, request_text + format_qa(
+            state.get("clarifications", []))):
+        checked = checked.model_copy(update={"answer_to_user": ""})
+
+    # the LLM sometimes misses that the user asked us something; then we answer what we can say for sure
+    clarifications = state.get("clarifications", [])
+    if (clarifications and not checked.is_clear and not checked.answer_to_user
+            and looks_like_question(clarifications[-1].answer)):
+        checked = checked.model_copy(update={
+            "answer_to_user": f"I can search any city or region in these countries: {country_names()}."})
+    return {"assessment": checked}
+
+
+# whole words only, so "whatever" isn't taken as a question
+QUESTION_START = re.compile(r"^(what|which|where|how|do you|can you|could you|is there|are there)\b")
+
+
+def looks_like_question(text):
+    text = text.strip().lower()
+    return text.endswith("?") or bool(QUESTION_START.match(text))
 
 
 def check_assessment(a: RequestAssessment, has_previous_brief=False):
@@ -100,18 +130,20 @@ def check_assessment(a: RequestAssessment, has_previous_brief=False):
     questions = questions[:3]  # spec says 1-3 questions
     is_clear = a.is_clear
 
-    # Adzuna only covers some countries. If the country isn't one of them, we must ask.
+    # The job data only covers some countries. If the country isn't one of them, we must ask.
     country = (a.country_code or "").lower().strip()
     if country not in config.ADZUNA_COUNTRIES:
         is_clear = False
+        location_words = ("country", "location", "city", "where", "market", "region")
+        about_location = [q for q in questions if any(w in q.lower() for w in location_words)]
+        if country and a.interpreted_location:
+            # the LLM placed it in a country we can't search (Dubai = "ae", China = "cn"):
+            # say so plainly, in our own words, once. An empty code only means "not known yet"
+            # (e.g. "Texas" before the user picks a city), so then we keep the LLM's own question.
+            questions = [q for q in questions if q not in about_location][:2] + [not_covered_question(a)]
+        elif not about_location:
+            questions = questions[:2] + [f"Which city should I search? I can search any city in: {country_names()}."]
         country = None
-        # if we're already asking where (city / location), the answer will tell us the country
-        already_asked = any(
-            word in q.lower() for q in questions for word in ("country", "location", "city", "where")
-        )
-        if not already_asked:
-            supported = ", ".join(c.upper() for c in config.ADZUNA_COUNTRIES)
-            questions = questions[:2] + [f"Which country should we search? Supported: {supported}."]
 
     if is_clear:
         questions = []  # a clear request should never pause
@@ -131,15 +163,32 @@ def ask_user(state: ScoutState):
     and this time interrupt() returns the answers. So we must not call the LLM
     or any API before interrupt(), otherwise it would run twice.
     """
-    questions = state["assessment"].questions
-    round_no = state.get("clarify_rounds", 0) + 1
+    a = state["assessment"]
+    questions = a.questions
+    rounds_done = state.get("clarify_rounds", 0)
+    side = state.get("side_questions", 0)
+    round_no = rounds_done + 1
+    # the user asked us something last time: we answer it and ask again, and this pause doesn't
+    # use up one of their rounds (up to MAX_SIDE_QUESTIONS times, so it can't go on forever)
+    answering_side_question = bool(a.answer_to_user) and side < config.MAX_SIDE_QUESTIONS
 
-    answers = interrupt({"type": "clarification", "round": round_no, "questions": questions})
+    answers = interrupt({"type": "clarification", "round": round_no, "questions": questions,
+                         "note": a.answer_to_user})
 
     return {
         "clarifications": pair_answers(questions, answers, round_no),
-        "clarify_rounds": round_no,
+        "clarify_rounds": rounds_done if answering_side_question else round_no,
+        "side_questions": side + 1 if answering_side_question else side,
     }
+
+
+def country_names():
+    return ", ".join(config.COUNTRY_NAMES.values())
+
+
+def not_covered_question(a):
+    return (f"I couldn't match {a.interpreted_location} to a country I can search. Job data is only available "
+            f"for {country_names()}. Which city in one of these countries should I search?")
 
 
 def pair_answers(questions, answers, round_no):
@@ -165,6 +214,11 @@ INTRO_REPLY = (
     "Hi! I'm your talent-market assistant. I look at real job postings to tell you how many "
     "companies are hiring for a role, what they pay and which skills they want. "
     "Tell me a role and a location, for example: \"Data Analyst in Bangalore\"."
+)
+
+BUSY_REPLY = (
+    "Sorry, I can't process requests right now because the AI service is busy. "
+    "Please try again in a minute."
 )
 
 GIVE_UP_REPLY = (
@@ -194,7 +248,7 @@ def chat_reply(state: ScoutState):
     history = state.get("chat_history", [])
     history_text = "\n".join(f"{m['role']}: {m['text']}" for m in history)
     messages = [
-        SystemMessage(prompts.CHAT_SYSTEM.format(countries=", ".join(c.upper() for c in config.ADZUNA_COUNTRIES))),
+        SystemMessage(prompts.CHAT_SYSTEM.format(countries=country_names())),
         HumanMessage(prompts.CHAT_USER.format(
             history=remove_tag(history_text), message=remove_tag(message),
         )),
@@ -226,8 +280,19 @@ def check_chat_reply(reply, user_text):
 
 def reply_without_search(state: ScoutState):
     """End the run with a message and no search: small talk, or still too vague after all rounds."""
-    if not state["assessment"].is_hiring_request:
+    if state.get("reply"):
+        return {}  # assess_request already wrote the reply (the LLM was unavailable)
+    a = state["assessment"]
+    if not a.is_hiring_request:
         return chat_reply(state)
+    if a.interpreted_role and a.interpreted_location:
+        # we know the job, but the place isn't one we can search
+        return {
+            "reply": (f"I can only search job postings in these countries: {country_names()}. "
+                      f"{a.interpreted_location} isn't one of them, so I haven't searched. "
+                      f"Try {a.interpreted_role} in a city in one of these countries."),
+            "assumptions": ["Stopped without searching: the location is outside the supported countries."],
+        }
     return {
         "reply": GIVE_UP_REPLY,
         "assumptions": ["Stopped without searching: no role or country after all clarifying rounds."],

@@ -5,13 +5,12 @@ The same check as the brief applies: the answer can only use numbers that are in
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from app.agent.nodes.brief import numbers_in, unknown_numbers
+from app.agent.nodes.brief import make_insight, numbers_in, unknown_numbers
 from app.agent.state import ScoutState
 from app.prompts import followup as prompts
 from app.schemas.brief import FollowupAnswer
 from app.services.llm import get_structured_llm
-
-CONFIDENCE_ORDER = ["low", "medium", "high"]
+from app.utils.render import tag
 
 
 def get_answerer():
@@ -27,7 +26,8 @@ def answer_followup(state: ScoutState):
         return {"reply": header + "That brief had no market data, so there is nothing to answer from. "
                 "Try a new search with a role and a city, for example \"Data Analyst in Bangalore\"."}
 
-    facts_text = "\n".join(f"{f.id} [confidence {f.confidence}]: {f.text}" for f in brief.facts)
+    facts_text = "\n".join(f"{f.id} [confidence {f.confidence}, based on {f.based_on} {f.based_on_kind}]: {f.text}"
+                           for f in brief.facts)
     messages = [
         SystemMessage(prompts.FOLLOWUP_SYSTEM),
         HumanMessage(prompts.FOLLOWUP_USER.format(
@@ -62,6 +62,5 @@ def answer_followup(state: ScoutState):
 
     reply = header + result.answer.strip()
     if cited:
-        lowest = min((f.confidence for f in cited), key=CONFIDENCE_ORDER.index)
-        reply += f"\n\n_[{lowest} confidence; evidence: {', '.join(f.id for f in cited)}]_"
+        reply += f" {tag(make_insight(result.answer, cited))}"
     return {"reply": reply}

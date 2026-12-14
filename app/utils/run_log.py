@@ -78,8 +78,10 @@ class RunLogger(BaseCallbackHandler):
             self.write("=" * 70)
             self.write("NEW RUN, USER ASKED", text)
 
-    def finished(self, status, reply):
+    def finished(self, status, reply, tokens=""):
         self.write(f"RUN ENDED WITH STATUS: {status}", reply)
+        if tokens:
+            self.write(f"TOKENS USED: {tokens}")
 
     # Graph nodes
 
@@ -130,7 +132,9 @@ class RunLogger(BaseCallbackHandler):
             answer["text"] = message.content
         if getattr(message, "tool_calls", None):
             answer["tool_calls"] = [{"name": c["name"], "args": c["args"]} for c in message.tool_calls]
-        self.write(f"LLM ANSWER to {node}", answer or "(empty)")
+        usage = getattr(message, "usage_metadata", None) or {}
+        tokens = f" ({usage.get('total_tokens', 0)} tokens)" if usage else ""
+        self.write(f"LLM ANSWER to {node}{tokens}", answer or "(empty)")
 
     def on_llm_error(self, error, *, run_id, **kwargs):
         node = self.steps.pop(run_id, "?")

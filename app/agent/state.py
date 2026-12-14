@@ -22,6 +22,7 @@ class ScoutState(TypedDict, total=False):
     assessment: Optional[RequestAssessment]  # latest LLM check of the request
     clarifications: Annotated[list[ClarificationQA], operator.add]  # all questions + answers
     clarify_rounds: int  # how many times we paused to ask
+    side_questions: int  # questions the user asked us while we waited for answers (don't use up a round)
 
     # search and fetch step
     search_plan: Optional[SearchPlan]  # titles, location, date range we search with

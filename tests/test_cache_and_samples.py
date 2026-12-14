@@ -118,7 +118,7 @@ def test_save_sample_writes_markdown_and_json(monkeypatch, tmp_path):
 
     md = (tmp_path / "samples" / "test_run.md").read_text(encoding="utf-8")
     assert "## Clarifying questions" in md and "did not pause" in md
-    assert "# Talent market brief" in md
+    assert "# Data Analyst, Bangalore" in md
     data = json.loads((tmp_path / "samples" / "test_run.json").read_text(encoding="utf-8"))
     assert data["request"]["role"] == "Data Analyst" and data["brief"]["facts"]
 
@@ -135,3 +135,15 @@ def test_tool_searches_job_titles_only(monkeypatch):
 
     assert sent["title_only"] == "Data Analyst"
     assert "what" not in sent  # "what" also matches descriptions, which brought in other jobs
+
+
+def test_sample_mode_only_answers_for_bangalore():
+    # otherwise a search for Pune would show Bangalore's postings as Pune's
+    from app.tools.search_jobs import search_jobs
+    pune = search_jobs.invoke({"type": "tool_call", "id": "1", "name": "search_jobs",
+                               "args": {"title": "Data Analyst", "location": "Pune", "country_code": "in"}})
+    bangalore = search_jobs.invoke({"type": "tool_call", "id": "2", "name": "search_jobs",
+                                    "args": {"title": "Data Analyst", "location": "Bangalore, India",
+                                             "country_code": "in"}})
+    assert pune.artifact["postings"] == [] and pune.artifact["total_count"] == 0
+    assert len(bangalore.artifact["postings"]) == 50

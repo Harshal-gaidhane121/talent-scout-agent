@@ -17,8 +17,8 @@
   "search_plan": {
     "title_variants": [
       "Data Analyst",
-      "Business Data Analyst",
-      "Data Analyst - Reporting"
+      "Data Insights Analyst",
+      "Data Reporting Analyst"
     ],
     "location": "Bangalore",
     "country_code": "in",
@@ -113,40 +113,41 @@
         ]
       },
       {
+        "skill": "Analytics",
+        "postings": 5,
+        "share": 10.0,
+        "confidence": "high",
+        "posting_ids": [
+          "5987835937",
+          "5989786317",
+          "5996255177",
+          "5996767200",
+          "6002220974"
+        ]
+      },
+      {
         "skill": "Reporting",
-        "postings": 6,
-        "share": 12.0,
+        "postings": 5,
+        "share": 10.0,
         "confidence": "high",
         "posting_ids": [
           "5986479610",
           "5987233012",
           "5987835937",
-          "5996255177",
-          "5996767200",
-          "5996926719"
+          "5989786317",
+          "5996255177"
         ]
       },
       {
-        "skill": "Analytics",
+        "skill": "Data Quality",
         "postings": 4,
         "share": 8.0,
         "confidence": "high",
         "posting_ids": [
-          "5987835937",
-          "5996255177",
-          "5996767200",
-          "5996926719"
-        ]
-      },
-      {
-        "skill": "Data Management",
-        "postings": 3,
-        "share": 6.0,
-        "confidence": "high",
-        "posting_ids": [
           "5978634946",
-          "5983333916",
-          "6000805333"
+          "5987835937",
+          "5989786317",
+          "5993596793"
         ]
       },
       {
@@ -172,6 +173,17 @@
         ]
       },
       {
+        "skill": "Regulatory Reporting",
+        "postings": 3,
+        "share": 6.0,
+        "confidence": "high",
+        "posting_ids": [
+          "5978634946",
+          "5979867013",
+          "6000805227"
+        ]
+      },
+      {
         "skill": "AI",
         "postings": 3,
         "share": 6.0,
@@ -192,18 +204,9 @@
           "5987462363",
           "5987462482"
         ]
-      },
-      {
-        "skill": "Cloud Data",
-        "postings": 2,
-        "share": 4.0,
-        "confidence": "high",
-        "posting_ids": [
-          "6000805227",
-          "6002220781"
-        ]
       }
     ],
+    "skills_read": 50,
     "demand": {
       "market_total": 61,
       "postings_analysed": 50,
@@ -236,96 +239,93 @@
     },
     "used_peer_cities": false,
     "notes": [
-      "Skills come from the first ~500 characters of each description (all that Adzuna returns)."
+      "Skills are read from the first ~500 characters of each job ad (the job site only shares that much)."
     ]
   },
   "brief": {
     "role": "Data Analyst",
     "location": "Bangalore",
     "currency": "INR",
-    "summary": "Adzuna lists at least 61 open jobs with 'Data Analyst' in the job title. Median posted pay is INR 1,600,000 a year, from 3 postings that show a salary. Business Intelligence is asked for in 6 of 50 postings (12.0%).",
-    "demand": [
+    "summary": "Bangalore\u2019s Data Analyst market is sizable, with at least 61 open positions spread across 43 firms and a steady flow of new jobs. Salaries are modestly disclosed, centering around INR 1,600,000 annually. Employers most often look for Business Intelligence and SQL skills, though no single skill reaches a must\u2011have threshold.",
+    "outlook": "Competitive",
+    "outlook_reason": "Many open roles across dozens of companies and recent postings create strong competition for talent.",
+    "recommendations": {
+      "job_title": "Data Analyst",
+      "salary_band": "INR 1,525,000 to INR 1,775,000 a year",
+      "lead_skills": [
+        "Business Intelligence",
+        "SQL",
+        "Analytics"
+      ]
+    },
+    "findings": [
       {
-        "text": "Adzuna lists at least 61 open jobs with 'Data Analyst' in the title.",
+        "text": "There are at least 61 open Data Analyst jobs in Bangalore.",
         "fact_ids": [
           "F1"
         ],
-        "confidence": "high"
+        "confidence": "high",
+        "based_on": 50,
+        "based_on_kind": "postings"
       },
       {
-        "text": "The 50 postings analysed come from 43 different companies, showing a broad hiring base.",
-        "fact_ids": [
-          "F2"
-        ],
-        "confidence": "high"
-      },
-      {
-        "text": "24 of the 50 postings (48.0%) were posted in the last 7 days, indicating a fast\u2011moving market.",
+        "text": "Nearly half (48.0%) of the 50 postings were added in the last week, showing fresh demand.",
         "fact_ids": [
           "F3"
         ],
-        "confidence": "high"
-      }
-    ],
-    "pay": [
+        "confidence": "high",
+        "based_on": 50,
+        "based_on_kind": "postings"
+      },
       {
-        "text": "Pay data is a rough signal: the median posted salary is INR 1,600,000 a year, with the middle half ranging from INR 1,525,000 to INR 1,775,000, and the overall range from INR 1,450,000 to INR 1,950,000.",
+        "text": "The top hiring firms each have two openings, including Target, Cisco, BlackRock, Smiths Detection and Euromonitor.",
+        "fact_ids": [
+          "F4"
+        ],
+        "confidence": "high",
+        "based_on": 50,
+        "based_on_kind": "postings"
+      },
+      {
+        "text": "Only 6.0% of postings show salary; the median posted pay is INR 1,600,000 a year, with most salaries between INR 1,525,000 and INR 1,775,000.",
         "fact_ids": [
           "F5",
           "F6",
           "F7"
         ],
-        "confidence": "low"
-      }
-    ],
-    "skills": [
+        "confidence": "low",
+        "based_on": 3,
+        "based_on_kind": "salaries"
+      },
       {
-        "text": "No skill reaches the 20% threshold, but the most common requirements are Business Intelligence, SQL and Reporting, each appearing in 6 of 50 postings (12.0%).",
+        "text": "The most frequently requested skills are Business Intelligence and SQL (each in 12% of postings), followed by Analytics and Reporting (10%).",
         "fact_ids": [
-          "F8",
           "F9",
-          "F10"
-        ],
-        "confidence": "high"
-      },
-      {
-        "text": "Other frequently mentioned skills include Analytics (8.0%), Data Management, Data Analytics, Python, AI and Data (each 6.0%), and Cloud Data (4.0%).",
-        "fact_ids": [
+          "F10",
           "F11",
-          "F12",
-          "F13",
-          "F14",
-          "F15",
-          "F16",
-          "F17"
+          "F12"
         ],
-        "confidence": "high"
+        "confidence": "high",
+        "based_on": 50,
+        "based_on_kind": "postings"
       }
     ],
-    "outlook": [
-      {
-        "text": "With dozens of openings across many firms and half of them posted this week, candidate competition is high and offers need to be attractive and swift.",
-        "fact_ids": [
-          "F1",
-          "F2",
-          "F3"
-        ],
-        "confidence": "high"
-      },
-      {
-        "text": "Companies such as Target, Cisco, BlackRock, Smiths Detection and Euromonitor each have multiple listings, so top talent may be courted by several of these employers.",
-        "fact_ids": [
-          "F4"
-        ],
-        "confidence": "high"
-      }
+    "run_notes": [
+      "Based on 50 job postings in Bangalore from the last 30 days; 3 of them show a salary.",
+      "No questions were asked: the request was clear.",
+      "Some postings come from a saved search less than 24 hours old.",
+      "Skills are read from the first ~500 characters of each job ad (the job site only shares that much)."
     ],
+    "problems": [],
+    "corrections": [],
     "facts": [
       {
         "id": "F1",
         "topic": "demand",
-        "text": "Adzuna lists at least 61 open jobs with 'Data Analyst' in the job title.",
+        "text": "At least 61 open jobs in Bangalore have 'Data Analyst' in the title.",
         "confidence": "high",
+        "based_on": 50,
+        "based_on_kind": "postings",
         "posting_ids": []
       },
       {
@@ -333,6 +333,8 @@
         "topic": "demand",
         "text": "The 50 postings analysed come from 43 different companies.",
         "confidence": "high",
+        "based_on": 50,
+        "based_on_kind": "postings",
         "posting_ids": []
       },
       {
@@ -340,6 +342,8 @@
         "topic": "demand",
         "text": "24 of the 50 postings (48.0%) were posted in the last 7 days.",
         "confidence": "high",
+        "based_on": 50,
+        "based_on_kind": "postings",
         "posting_ids": []
       },
       {
@@ -347,24 +351,26 @@
         "topic": "demand",
         "text": "Companies with the most postings: Target (2), Cisco (2), BlackRock (2), Smiths Detection (2), Euromonitor (2).",
         "confidence": "high",
+        "based_on": 50,
+        "based_on_kind": "postings",
         "posting_ids": []
       },
       {
         "id": "F5",
         "topic": "pay",
-        "text": "Median posted pay is INR 1,600,000 a year, from 3 postings that show a salary.",
-        "confidence": "low",
-        "posting_ids": [
-          "5997996462",
-          "5993596793",
-          "5987233012"
-        ]
+        "text": "3 of the 50 postings (6.0%) show a salary.",
+        "confidence": "high",
+        "based_on": 50,
+        "based_on_kind": "postings",
+        "posting_ids": []
       },
       {
         "id": "F6",
         "topic": "pay",
-        "text": "The middle half of those postings pay between INR 1,525,000 and INR 1,775,000 a year.",
+        "text": "Median posted pay is INR 1,600,000 a year.",
         "confidence": "low",
+        "based_on": 3,
+        "based_on_kind": "salaries",
         "posting_ids": [
           "5997996462",
           "5993596793",
@@ -374,8 +380,10 @@
       {
         "id": "F7",
         "topic": "pay",
-        "text": "Posted pay ranges from INR 1,450,000 to INR 1,950,000 a year.",
+        "text": "The middle half of posted salaries is between INR 1,525,000 and INR 1,775,000 a year.",
         "confidence": "low",
+        "based_on": 3,
+        "based_on_kind": "salaries",
         "posting_ids": [
           "5997996462",
           "5993596793",
@@ -384,9 +392,24 @@
       },
       {
         "id": "F8",
+        "topic": "pay",
+        "text": "Posted pay ranges from INR 1,450,000 to INR 1,950,000 a year.",
+        "confidence": "low",
+        "based_on": 3,
+        "based_on_kind": "salaries",
+        "posting_ids": [
+          "5997996462",
+          "5993596793",
+          "5987233012"
+        ]
+      },
+      {
+        "id": "F9",
         "topic": "skills",
         "text": "Business Intelligence is asked for in 6 of 50 postings (12.0%).",
         "confidence": "high",
+        "based_on": 50,
+        "based_on_kind": "postings",
         "posting_ids": [
           "5982300432",
           "5988869388",
@@ -397,10 +420,12 @@
         ]
       },
       {
-        "id": "F9",
+        "id": "F10",
         "topic": "skills",
         "text": "SQL is asked for in 6 of 50 postings (12.0%).",
         "confidence": "high",
+        "based_on": 50,
+        "based_on_kind": "postings",
         "posting_ids": [
           "5979867013",
           "5983734064",
@@ -411,47 +436,56 @@
         ]
       },
       {
-        "id": "F10",
-        "topic": "skills",
-        "text": "Reporting is asked for in 6 of 50 postings (12.0%).",
-        "confidence": "high",
-        "posting_ids": [
-          "5986479610",
-          "5987233012",
-          "5987835937",
-          "5996255177",
-          "5996767200",
-          "5996926719"
-        ]
-      },
-      {
         "id": "F11",
         "topic": "skills",
-        "text": "Analytics is asked for in 4 of 50 postings (8.0%).",
+        "text": "Analytics is asked for in 5 of 50 postings (10.0%).",
         "confidence": "high",
+        "based_on": 50,
+        "based_on_kind": "postings",
         "posting_ids": [
           "5987835937",
+          "5989786317",
           "5996255177",
           "5996767200",
-          "5996926719"
+          "6002220974"
         ]
       },
       {
         "id": "F12",
         "topic": "skills",
-        "text": "Data Management is asked for in 3 of 50 postings (6.0%).",
+        "text": "Reporting is asked for in 5 of 50 postings (10.0%).",
         "confidence": "high",
+        "based_on": 50,
+        "based_on_kind": "postings",
         "posting_ids": [
-          "5978634946",
-          "5983333916",
-          "6000805333"
+          "5986479610",
+          "5987233012",
+          "5987835937",
+          "5989786317",
+          "5996255177"
         ]
       },
       {
         "id": "F13",
         "topic": "skills",
+        "text": "Data Quality is asked for in 4 of 50 postings (8.0%).",
+        "confidence": "high",
+        "based_on": 50,
+        "based_on_kind": "postings",
+        "posting_ids": [
+          "5978634946",
+          "5987835937",
+          "5989786317",
+          "5993596793"
+        ]
+      },
+      {
+        "id": "F14",
+        "topic": "skills",
         "text": "Data Analytics is asked for in 3 of 50 postings (6.0%).",
         "confidence": "high",
+        "based_on": 50,
+        "based_on_kind": "postings",
         "posting_ids": [
           "5988869388",
           "5988869393",
@@ -459,10 +493,12 @@
         ]
       },
       {
-        "id": "F14",
+        "id": "F15",
         "topic": "skills",
         "text": "Python is asked for in 3 of 50 postings (6.0%).",
         "confidence": "high",
+        "based_on": 50,
+        "based_on_kind": "postings",
         "posting_ids": [
           "5993596793",
           "5998119869",
@@ -470,10 +506,25 @@
         ]
       },
       {
-        "id": "F15",
+        "id": "F16",
+        "topic": "skills",
+        "text": "Regulatory Reporting is asked for in 3 of 50 postings (6.0%).",
+        "confidence": "high",
+        "based_on": 50,
+        "based_on_kind": "postings",
+        "posting_ids": [
+          "5978634946",
+          "5979867013",
+          "6000805227"
+        ]
+      },
+      {
+        "id": "F17",
         "topic": "skills",
         "text": "AI is asked for in 3 of 50 postings (6.0%).",
         "confidence": "high",
+        "based_on": 50,
+        "based_on_kind": "postings",
         "posting_ids": [
           "5987239980",
           "5988869388",
@@ -481,24 +532,16 @@
         ]
       },
       {
-        "id": "F16",
+        "id": "F18",
         "topic": "skills",
         "text": "Data is asked for in 3 of 50 postings (6.0%).",
         "confidence": "high",
+        "based_on": 50,
+        "based_on_kind": "postings",
         "posting_ids": [
           "5987239980",
           "5987462363",
           "5987462482"
-        ]
-      },
-      {
-        "id": "F17",
-        "topic": "skills",
-        "text": "Cloud Data is asked for in 2 of 50 postings (4.0%).",
-        "confidence": "high",
-        "posting_ids": [
-          "6000805227",
-          "6002220781"
         ]
       }
     ],
@@ -528,13 +571,6 @@
         "company": "Cisco",
         "url": "https://www.adzuna.in/details/6001461608"
       }
-    ],
-    "run_notes": [
-      "Searched Adzuna (in) for Data Analyst in Bangalore, postings from the last 30 days, 1 fetch round(s).",
-      "Every number is calculated in Python from the postings; the LLM only wrote the wording.",
-      "Some searches were answered from a saved copy less than 24 hours old instead of a new API call.",
-      "Skills come from the first ~500 characters of each description (all that Adzuna returns).",
-      "The written summary had numbers not found in the evidence (60), so a plain summary is used."
     ],
     "written_by": "llm"
   },

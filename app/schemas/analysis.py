@@ -33,6 +33,7 @@ class SalaryStats(BaseModel):
     highest: float
     confidence: Confidence
     posting_ids: list[str]  # evidence: which postings these numbers come from
+    left_out: list[float] = []  # posted salaries dropped as impossible (e.g. INR 100 a year)
 
 
 class SkillStat(BaseModel):
@@ -61,6 +62,7 @@ class DemandStats(BaseModel):
 class MarketAnalysis(BaseModel):
     salary: Optional[SalaryStats] = None  # None when no posting shows a real salary
     skills: list[SkillStat] = []
+    skills_read: Optional[int] = None  # postings whose skills were read (fewer if a batch failed)
     demand: DemandStats
     used_peer_cities: bool = False  # confidence is one level lower when True
     notes: list[str] = []  # caveats for the run notes

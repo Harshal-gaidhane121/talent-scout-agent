@@ -9,6 +9,11 @@ load_dotenv()
 # --- LLM ---------------------------------------------------------------
 PRIMARY_MODEL = os.getenv("PRIMARY_MODEL", "openai/gpt-oss-120b")
 FALLBACK_MODEL = os.getenv("FALLBACK_MODEL", "openai/gpt-oss-20b")
+REASONING_EFFORT = os.getenv("REASONING_EFFORT", "low")  # low / medium / high, for the gpt-oss models
+MAX_ANSWER_TOKENS = 2000  # cap on each LLM answer; our answers are short, and Groq counts the cap
+                          # towards its per-minute limit, so a smaller cap means fewer refusals
+SKILL_TEXT_CHARS = 500    # description characters sent per posting to the skill step
+SALARY_OUTLIER_FACTOR = 10  # a salary under 1/10 or over 10x the median is treated as a typo, not real pay
 
 # --- Clarification loop ------------------------------------------------
 MAX_CLARIFY_ROUNDS = 2  # after 2 rounds of questions we proceed with stated assumptions
@@ -42,6 +47,14 @@ HIGH_CONFIDENCE_MIN = 30
 MEDIUM_CONFIDENCE_MIN = 10
 # the brief may only call a skill a "must-have" if at least this % of postings ask for it
 MUST_HAVE_SKILL_SHARE = 20
+TITLE_SHARE = 20  # % of postings that must use a title before the brief suggests it
+
+# hiring outlook, decided by Python so the same data always gets the same label.
+# Based on demand only: the job data has no numbers on how many candidates there are.
+HARD_TO_FILL_MIN_JOBS = 300        # at least this many open jobs ...
+HARD_TO_FILL_MIN_RECENT = 40       # ... and at least this % posted in the last 7 days
+COMPETITIVE_MIN_COMPANIES = 10     # or this many different companies hiring
+COMPETITIVE_MIN_RECENT = 25        # or this % posted in the last 7 days
 
 # --- Run logs ------------------------------------------------------------
 # Every run writes a readable log (steps, prompts, LLM answers, searches) to logs/. Set to false to turn off.
@@ -53,6 +66,9 @@ LOG_DIR = "logs"
 # "adzuna" = real API calls (we only have a few, use for final testing)
 JOBS_SOURCE = os.getenv("JOBS_SOURCE", "sample")
 SAMPLE_FILE = "tests/fixtures/adzuna_in_data_analyst_bangalore.json"
+# the sample file is one saved search, so it only answers searches for that place
+SAMPLE_COUNTRY = "in"
+SAMPLE_CITY_NAMES = ("bangalore", "bengaluru")
 
 ADZUNA_APP_ID = os.getenv("ADZUNA_APP_ID", "")
 ADZUNA_APP_KEY = os.getenv("ADZUNA_APP_KEY", "")
@@ -61,6 +77,7 @@ ADZUNA_RESULTS_PER_PAGE = 50  # maximum Adzuna allows per call
 ADZUNA_TIMEOUT = 20  # seconds
 ADZUNA_MAX_ATTEMPTS = 2  # retry once on timeout / rate limit / server error
 CACHE_DIR = ".data/cache"  # saved API responses, so the same search within a day costs no second call
+SKILL_CACHE_DIR = ".data/skills"  # skills the LLM found in each posting, so a posting is only read once
 # Job postings change daily, so a saved search is only reused for 24 hours. 0 = never use the cache.
 CACHE_TTL_HOURS = float(os.getenv("CACHE_TTL_HOURS", "24"))
 
@@ -73,3 +90,12 @@ ADZUNA_COUNTRIES: dict[str, str] = {
     "it": "EUR", "mx": "MXN", "nl": "EUR", "nz": "NZD", "pl": "PLN", "sg": "SGD",
     "za": "ZAR",
 }
+
+# names we show to users instead of codes
+COUNTRY_NAMES: dict[str, str] = {
+    "gb": "United Kingdom", "us": "United States", "at": "Austria", "au": "Australia", "be": "Belgium",
+    "br": "Brazil", "ca": "Canada", "ch": "Switzerland", "de": "Germany", "es": "Spain", "fr": "France",
+    "in": "India", "it": "Italy", "mx": "Mexico", "nl": "Netherlands", "nz": "New Zealand", "pl": "Poland",
+    "sg": "Singapore", "za": "South Africa",
+}
+MAX_SIDE_QUESTIONS = 3  # questions the user may ask us while we wait for answers, without using up a round

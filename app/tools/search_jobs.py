@@ -20,8 +20,10 @@ def search_jobs(title: str, location: str, country_code: str, max_days_old: int 
     # content  = short text summary (what an LLM would read)
     # artifact = the actual postings (goes into our state, never into the LLM prompt)
     if config.JOBS_SOURCE == "sample":
-        data = adzuna.load_sample()
         source = "SAMPLE FILE"
+        # behave like the real API: the sample only has Bangalore postings, so any other place gets
+        # nothing. Otherwise a search for Pune would show Bangalore's numbers as Pune's.
+        data = adzuna.load_sample() if is_sample_place(location, country_code) else {"results": [], "count": 0}
     else:
         params = {
             # title_only: match the words in the job TITLE only. With "what", Adzuna also matches
@@ -49,3 +51,8 @@ def search_jobs(title: str, location: str, country_code: str, max_days_old: int 
         f"'{location or 'whole country'}' ({total} matching in total)"
     )
     return text, {"postings": postings, "total_count": total, "error": None}
+
+
+def is_sample_place(location, country_code):
+    place = location.lower()
+    return country_code.lower() == config.SAMPLE_COUNTRY and any(name in place for name in config.SAMPLE_CITY_NAMES)

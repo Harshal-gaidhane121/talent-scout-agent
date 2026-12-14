@@ -19,3 +19,4 @@ class ChatResponse(BaseModel):
     reply: str  # text to show the user
     questions: list[str] = []  # filled when status is "needs_input"
     result: Optional[dict] = None  # filled when status is "completed"
+    tokens_used: int = 0  # LLM tokens this message used (Groq's free tier has a daily limit)

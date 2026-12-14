@@ -83,8 +83,9 @@ class RequestAssessment(BaseModel):
     )
     country_code: Optional[str] = Field(
         default=None,
-        description="Two-letter lowercase country code of the location, e.g. 'in', 'us', 'gb'. "
-        "Null if the country cannot be determined.",
+        description="Two-letter lowercase country code of the location, e.g. 'in', 'us', 'gb'. Fill it even "
+        "if the country is not supported, e.g. 'cn' for China, 'hk' for Hong Kong, 'ae' for Dubai. "
+        "Null only if there is no location yet.",
     )
     seniority: Optional[str] = Field(
         default=None, description="junior / mid / senior / lead, if stated or answered."
@@ -97,5 +98,11 @@ class RequestAssessment(BaseModel):
     )
     assumptions: list[str] = Field(
         default_factory=list,
-        description="Anything you assumed instead of asking, e.g. 'Texas = whole state'.",
+        description="Anything you assumed instead of asking, e.g. 'Texas = whole state', "
+        "or a spelling you fixed, e.g. 'Read \"data analysis\" as Data Analyst'.",
+    )
+    answer_to_user: str = Field(
+        default="",
+        description="If the user's latest message asks you something instead of answering (e.g. which "
+        "countries or cities you can search), a short, true answer in 1-2 sentences. Otherwise empty.",
     )

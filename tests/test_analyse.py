@@ -67,6 +67,28 @@ def test_salary_stats_median_and_range():
     assert "no-pay" not in s.posting_ids
 
 
+def test_impossible_salary_is_left_out():
+    # the real case: one posting said INR 100 a year next to salaries in the millions
+    pays = [100, 1700000, 2500000, 3000000, 3500000, 4250000]
+    postings = [posting(str(i), pay, pay) for i, pay in enumerate(pays)]
+
+    s = stats.salary_stats(postings, "INR")
+
+    assert s.left_out == [100]
+    assert s.lowest == 1700000 and s.postings_with_salary == 5
+    assert "0" not in s.posting_ids  # the INR 100 posting is not used as evidence
+
+
+def test_left_out_salary_is_noted_and_still_counts_as_shown():
+    from app.schemas.analysis import MarketAnalysis
+    from app.utils.facts import build_facts
+    postings = [posting(str(i), pay, pay) for i, pay in enumerate([100, 1000000, 1200000])]
+    s = stats.salary_stats(postings, "INR")
+    analysis = MarketAnalysis(salary=s, skills=[], demand=stats.demand_stats(postings, 3), notes=[])
+    texts = [f.text for f in build_facts(analysis, "Data Analyst")]
+    assert "3 of the 3 postings (100.0%) show a salary." in texts  # the employer did show a salary
+
+
 def test_no_salaries_gives_none():
     assert stats.salary_stats([posting("1"), posting("2")], "INR") is None
 
@@ -166,3 +188,24 @@ def test_graph_runs_analysis_after_fetch(monkeypatch):
     assert a.salary is not None and a.salary.currency == "INR"
     # every batch ran and was merged: SQL found in all postings
     assert a.skills[0].skill == "SQL" and a.skills[0].share == 100.0
+
+
+def test_skill_shares_count_only_postings_that_were_read():
+    from app.agent.nodes import analyse
+    from app.schemas.analysis import PostingSkills
+    from app.schemas.request import RequestAssessment
+    from app.schemas.search import Posting, SearchPlan
+    postings = [Posting(id=str(i), title="Data Analyst", company="x", location="Bangalore",
+                        created="2026-12-01T00:00:00Z") for i in range(4)]
+    # only 2 of the 4 postings were read (the other batch failed); SQL is in 1 of them
+    read = [PostingSkills(posting_id="0", skills=["SQL"]), PostingSkills(posting_id="1", skills=[])]
+    state = {"postings": postings, "posting_skills": read,
+             "search_plan": SearchPlan(title_variants=["Data Analyst"], location="Bangalore", country_code="in"),
+             "assessment": RequestAssessment(is_clear=True, interpreted_role="Data Analyst",
+                                             interpreted_location="Bangalore", country_code="in")}
+
+    analysis = analyse.compute_stats(state)["analysis"]
+
+    assert analysis.skills[0].share == 50.0  # 1 of 2 read, not 1 of 4
+    assert analysis.skills_read == 2
+    assert any("2 of the 4 postings" in n for n in analysis.notes)
