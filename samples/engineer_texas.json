@@ -1,0 +1,553 @@
+{
+  "request": {
+    "query": null,
+    "role": "Engineer",
+    "location": "Texas",
+    "seniority": null,
+    "work_mode": null,
+    "currency": null
+  },
+  "role": "Software Engineer",
+  "location": "Austin, Texas",
+  "country_code": "us",
+  "seniority": null,
+  "work_mode": null,
+  "currency": null,
+  "clarifications": [
+    {
+      "question": "Which engineering discipline? (e.g., software, civil, mechanical) | Which city in Texas? (e.g., Austin, Dallas, Houston) | What seniority level are you looking for? (optional)",
+      "answer": "Software engineer, in Austin",
+      "round": 1
+    }
+  ],
+  "search_plan": {
+    "title_variants": [
+      "Software Engineer",
+      "Software Developer",
+      "Backend Engineer"
+    ],
+    "location": "Austin, Texas",
+    "country_code": "us",
+    "max_days_old": 30,
+    "target_postings": 100,
+    "use_synonyms": false,
+    "extra_locations": []
+  },
+  "market_total": 408,
+  "fetch_attempts": 1,
+  "postings_found": 44,
+  "sample_postings": [
+    {
+      "title": "Building Automation Engineer II, Software",
+      "company": "Schneider Electric",
+      "location": "Travis Heights, Travis County",
+      "url": "https://www.adzuna.com/details/6003005635"
+    },
+    {
+      "title": "Data Software Engineer (part-time work from home) - AI Trainer",
+      "company": "DataAnnotation",
+      "location": "Austin, Travis County",
+      "url": "https://www.adzuna.com/details/6002956991"
+    },
+    {
+      "title": "Principal Application Software Engineer (IC4) - Clinical AI Product, Oracle Health",
+      "company": "Oracle",
+      "location": "Tarrytown, Travis County",
+      "url": "https://www.adzuna.com/details/6002718685"
+    },
+    {
+      "title": "Intern Conversion - Application Software Engineer",
+      "company": "Oracle",
+      "location": "Tarrytown, Travis County",
+      "url": "https://www.adzuna.com/details/6002718616"
+    },
+    {
+      "title": "Intern Conversion - Platform Software Engineer",
+      "company": "Oracle",
+      "location": "Tarrytown, Travis County",
+      "url": "https://www.adzuna.com/details/6002718582"
+    }
+  ],
+  "fetch_log": [
+    "attempt 1: Adzuna: got 50 postings for 'Software Engineer' in 'Austin, Texas' (408 matching in total)",
+    "attempt 1: 50 fetched, 6 dropped as a different job, 44 unique relevant postings in total"
+  ],
+  "assumptions": [],
+  "analysis": {
+    "salary": {
+      "currency": "USD",
+      "postings_with_salary": 10,
+      "median": 169050.0,
+      "p25": 169012.0,
+      "p75": 185400.0,
+      "lowest": 115000.0,
+      "highest": 197750.0,
+      "confidence": "medium",
+      "posting_ids": [
+        "6002350218",
+        "6002285511",
+        "6001423456",
+        "6001303317",
+        "6001190820",
+        "6001140569",
+        "6000995570",
+        "6000935031",
+        "6000673483",
+        "6000450672"
+      ]
+    },
+    "skills": [
+      {
+        "skill": "AI",
+        "postings": 8,
+        "share": 18.2,
+        "confidence": "high",
+        "posting_ids": [
+          "6000935031",
+          "6000955552",
+          "6001303317",
+          "6001433401",
+          "6001439415",
+          "6001443778",
+          "6001449944",
+          "6002442420"
+        ]
+      },
+      {
+        "skill": "Generative AI",
+        "postings": 5,
+        "share": 11.4,
+        "confidence": "high",
+        "posting_ids": [
+          "6000452337",
+          "6001433401",
+          "6001449943",
+          "6002709028",
+          "6002709246"
+        ]
+      },
+      {
+        "skill": "Analytics",
+        "postings": 3,
+        "share": 6.8,
+        "confidence": "high",
+        "posting_ids": [
+          "6000452337",
+          "6001433401",
+          "6002718407"
+        ]
+      },
+      {
+        "skill": "Cloud",
+        "postings": 3,
+        "share": 6.8,
+        "confidence": "high",
+        "posting_ids": [
+          "5999928716",
+          "6000390924",
+          "6002285511"
+        ]
+      },
+      {
+        "skill": "Full-stack",
+        "postings": 2,
+        "share": 4.5,
+        "confidence": "high",
+        "posting_ids": [
+          "6002289368",
+          "6002956991"
+        ]
+      },
+      {
+        "skill": "APIs",
+        "postings": 2,
+        "share": 4.5,
+        "confidence": "high",
+        "posting_ids": [
+          "6002289368",
+          "6002718685"
+        ]
+      },
+      {
+        "skill": "Data science",
+        "postings": 2,
+        "share": 4.5,
+        "confidence": "high",
+        "posting_ids": [
+          "6001433401",
+          "6002718407"
+        ]
+      },
+      {
+        "skill": "Reporting",
+        "postings": 2,
+        "share": 4.5,
+        "confidence": "high",
+        "posting_ids": [
+          "6001303317",
+          "6002718407"
+        ]
+      },
+      {
+        "skill": "Appian",
+        "postings": 2,
+        "share": 4.5,
+        "confidence": "high",
+        "posting_ids": [
+          "6002708715",
+          "6002709254"
+        ]
+      },
+      {
+        "skill": "Advanced analytics",
+        "postings": 2,
+        "share": 4.5,
+        "confidence": "high",
+        "posting_ids": [
+          "6002709028",
+          "6002709246"
+        ]
+      }
+    ],
+    "demand": {
+      "market_total": 408,
+      "postings_analysed": 44,
+      "companies_hiring": 24,
+      "top_companies": [
+        {
+          "company": "Oracle",
+          "postings": 12
+        },
+        {
+          "company": "Deloitte",
+          "postings": 6
+        },
+        {
+          "company": "Amazon",
+          "postings": 4
+        },
+        {
+          "company": "Oracle Corporation",
+          "postings": 2
+        },
+        {
+          "company": "Schneider Electric",
+          "postings": 1
+        }
+      ],
+      "posted_recently": 44,
+      "recent_share": 100.0,
+      "confidence": "high"
+    },
+    "used_peer_cities": false,
+    "notes": [
+      "Skills come from the first ~500 characters of each description (all that Adzuna returns)."
+    ]
+  },
+  "brief": {
+    "role": "Software Engineer",
+    "location": "Austin, Texas",
+    "currency": "USD",
+    "summary": "Adzuna lists at least 408 open jobs with 'Software Engineer' in the job title. Median posted pay is USD 169,050 a year, from 10 postings that show a salary. AI is asked for in 8 of 44 postings (18.2%).",
+    "demand": [
+      {
+        "text": "Adzuna lists at least 408 open Software Engineer jobs in Austin.",
+        "fact_ids": [
+          "F1"
+        ],
+        "confidence": "high"
+      },
+      {
+        "text": "The 44 postings come from 24 companies, with Oracle posting the most (12) followed by Deloitte (6) and Amazon (4).",
+        "fact_ids": [
+          "F2",
+          "F4"
+        ],
+        "confidence": "high"
+      },
+      {
+        "text": "All 44 postings were added in the last 7 days, indicating a very fresh and active market.",
+        "fact_ids": [
+          "F3"
+        ],
+        "confidence": "high"
+      }
+    ],
+    "pay": [
+      {
+        "text": "The median posted salary is USD 169,050 per year (medium confidence, a rough signal).",
+        "fact_ids": [
+          "F5"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "text": "Salaries range from USD 115,000 to USD 197,750, with the middle half between USD 169,012 and USD 185,400.",
+        "fact_ids": [
+          "F7",
+          "F6"
+        ],
+        "confidence": "medium"
+      }
+    ],
+    "skills": [
+      {
+        "text": "No skill reaches the 20% threshold, so there are no clear must\u2011haves; the most frequently mentioned skills are AI (18.2%), Generative AI (11.4%), Analytics (6.8%) and Cloud (6.8%).",
+        "fact_ids": [
+          "F8",
+          "F9",
+          "F10",
+          "F11"
+        ],
+        "confidence": "high"
+      }
+    ],
+    "outlook": [
+      {
+        "text": "A large pool of 408 open roles across many employers means strong candidate competition; filling positions may be slower and will require attractive offers.",
+        "fact_ids": [
+          "F1",
+          "F2"
+        ],
+        "confidence": "high"
+      },
+      {
+        "text": "Because every posting is brand\u2011new, candidates are likely reviewing multiple opportunities at once, so a swift, competitive hiring process is essential.",
+        "fact_ids": [
+          "F3"
+        ],
+        "confidence": "high"
+      }
+    ],
+    "facts": [
+      {
+        "id": "F1",
+        "topic": "demand",
+        "text": "Adzuna lists at least 408 open jobs with 'Software Engineer' in the job title.",
+        "confidence": "high",
+        "posting_ids": []
+      },
+      {
+        "id": "F2",
+        "topic": "demand",
+        "text": "The 44 postings analysed come from 24 different companies.",
+        "confidence": "high",
+        "posting_ids": []
+      },
+      {
+        "id": "F3",
+        "topic": "demand",
+        "text": "44 of the 44 postings (100.0%) were posted in the last 7 days.",
+        "confidence": "high",
+        "posting_ids": []
+      },
+      {
+        "id": "F4",
+        "topic": "demand",
+        "text": "Companies with the most postings: Oracle (12), Deloitte (6), Amazon (4), Oracle Corporation (2), Schneider Electric (1).",
+        "confidence": "high",
+        "posting_ids": []
+      },
+      {
+        "id": "F5",
+        "topic": "pay",
+        "text": "Median posted pay is USD 169,050 a year, from 10 postings that show a salary.",
+        "confidence": "medium",
+        "posting_ids": [
+          "6002350218",
+          "6002285511",
+          "6001423456",
+          "6001303317",
+          "6001190820",
+          "6001140569",
+          "6000995570",
+          "6000935031",
+          "6000673483",
+          "6000450672"
+        ]
+      },
+      {
+        "id": "F6",
+        "topic": "pay",
+        "text": "The middle half of those postings pay between USD 169,012 and USD 185,400 a year.",
+        "confidence": "medium",
+        "posting_ids": [
+          "6002350218",
+          "6002285511",
+          "6001423456",
+          "6001303317",
+          "6001190820",
+          "6001140569",
+          "6000995570",
+          "6000935031",
+          "6000673483",
+          "6000450672"
+        ]
+      },
+      {
+        "id": "F7",
+        "topic": "pay",
+        "text": "Posted pay ranges from USD 115,000 to USD 197,750 a year.",
+        "confidence": "medium",
+        "posting_ids": [
+          "6002350218",
+          "6002285511",
+          "6001423456",
+          "6001303317",
+          "6001190820",
+          "6001140569",
+          "6000995570",
+          "6000935031",
+          "6000673483",
+          "6000450672"
+        ]
+      },
+      {
+        "id": "F8",
+        "topic": "skills",
+        "text": "AI is asked for in 8 of 44 postings (18.2%).",
+        "confidence": "high",
+        "posting_ids": [
+          "6000935031",
+          "6000955552",
+          "6001303317",
+          "6001433401",
+          "6001439415",
+          "6001443778",
+          "6001449944",
+          "6002442420"
+        ]
+      },
+      {
+        "id": "F9",
+        "topic": "skills",
+        "text": "Generative AI is asked for in 5 of 44 postings (11.4%).",
+        "confidence": "high",
+        "posting_ids": [
+          "6000452337",
+          "6001433401",
+          "6001449943",
+          "6002709028",
+          "6002709246"
+        ]
+      },
+      {
+        "id": "F10",
+        "topic": "skills",
+        "text": "Analytics is asked for in 3 of 44 postings (6.8%).",
+        "confidence": "high",
+        "posting_ids": [
+          "6000452337",
+          "6001433401",
+          "6002718407"
+        ]
+      },
+      {
+        "id": "F11",
+        "topic": "skills",
+        "text": "Cloud is asked for in 3 of 44 postings (6.8%).",
+        "confidence": "high",
+        "posting_ids": [
+          "5999928716",
+          "6000390924",
+          "6002285511"
+        ]
+      },
+      {
+        "id": "F12",
+        "topic": "skills",
+        "text": "Full-stack is asked for in 2 of 44 postings (4.5%).",
+        "confidence": "high",
+        "posting_ids": [
+          "6002289368",
+          "6002956991"
+        ]
+      },
+      {
+        "id": "F13",
+        "topic": "skills",
+        "text": "APIs is asked for in 2 of 44 postings (4.5%).",
+        "confidence": "high",
+        "posting_ids": [
+          "6002289368",
+          "6002718685"
+        ]
+      },
+      {
+        "id": "F14",
+        "topic": "skills",
+        "text": "Data science is asked for in 2 of 44 postings (4.5%).",
+        "confidence": "high",
+        "posting_ids": [
+          "6001433401",
+          "6002718407"
+        ]
+      },
+      {
+        "id": "F15",
+        "topic": "skills",
+        "text": "Reporting is asked for in 2 of 44 postings (4.5%).",
+        "confidence": "high",
+        "posting_ids": [
+          "6001303317",
+          "6002718407"
+        ]
+      },
+      {
+        "id": "F16",
+        "topic": "skills",
+        "text": "Appian is asked for in 2 of 44 postings (4.5%).",
+        "confidence": "high",
+        "posting_ids": [
+          "6002708715",
+          "6002709254"
+        ]
+      },
+      {
+        "id": "F17",
+        "topic": "skills",
+        "text": "Advanced analytics is asked for in 2 of 44 postings (4.5%).",
+        "confidence": "high",
+        "posting_ids": [
+          "6002709028",
+          "6002709246"
+        ]
+      }
+    ],
+    "example_postings": [
+      {
+        "title": "Building Automation Engineer II, Software",
+        "company": "Schneider Electric",
+        "url": "https://www.adzuna.com/details/6003005635"
+      },
+      {
+        "title": "Data Software Engineer (part-time work from home) - AI Trainer",
+        "company": "DataAnnotation",
+        "url": "https://www.adzuna.com/details/6002956991"
+      },
+      {
+        "title": "Principal Application Software Engineer (IC4) - Clinical AI Product, Oracle Health",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6002718685"
+      },
+      {
+        "title": "Intern Conversion - Application Software Engineer",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6002718616"
+      },
+      {
+        "title": "Intern Conversion - Platform Software Engineer",
+        "company": "Oracle",
+        "url": "https://www.adzuna.com/details/6002718582"
+      }
+    ],
+    "run_notes": [
+      "Searched Adzuna (us) for Software Engineer in Austin, Texas, postings from the last 30 days, 1 fetch round(s).",
+      "Every number is calculated in Python from the postings; the LLM only wrote the wording.",
+      "Skills come from the first ~500 characters of each description (all that Adzuna returns).",
+      "The written summary had numbers not found in the evidence (169000, 400), so a plain summary is used."
+    ],
+    "written_by": "llm"
+  },
+  "errors": []
+}
