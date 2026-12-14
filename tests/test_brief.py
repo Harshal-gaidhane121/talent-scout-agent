@@ -158,3 +158,18 @@ def test_graph_ends_with_a_brief(monkeypatch):
 
     assert out["brief"].role == "Data Analyst"
     assert out["brief"].facts  # numbers reached the brief
+
+
+def test_no_relevant_postings_makes_no_demand_claims():
+    # Adzuna's count can be high even when none of the postings are really this job
+    state = make_state()
+    empty = make_analysis().model_copy(update={
+        "salary": None, "skills": [],
+        "demand": make_analysis().demand.model_copy(update={"postings_analysed": 0, "companies_hiring": 0}),
+    })
+    state["analysis"] = empty
+
+    out = brief.write_brief(state)["brief"]
+
+    assert out.facts == []
+    assert "No matching postings" in out.summary

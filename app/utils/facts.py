@@ -13,6 +13,9 @@ def money(value, currency):
 
 def build_facts(analysis: MarketAnalysis, role: str):
     facts = []
+    if analysis.demand.postings_analysed == 0:
+        # no relevant postings: Adzuna's total alone would make us claim demand we can't back up
+        return facts
 
     def add(topic, text, confidence, posting_ids=None):
         facts.append(Fact(id=f"F{len(facts) + 1}", topic=topic, text=text,
