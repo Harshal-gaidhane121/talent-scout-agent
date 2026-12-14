@@ -99,6 +99,9 @@ def build_run_notes(state):
         f"postings from the last {plan.max_days_old} days, {state.get('fetch_attempts', 0)} fetch round(s).",
         "Every number is calculated in Python from the postings; the LLM only wrote the wording.",
     ]
+    if any("saved copy fetched at" in line for line in state.get("fetch_log", [])):
+        notes.append(f"Some searches were answered from a saved copy less than "
+                     f"{config.CACHE_TTL_HOURS:g} hours old instead of a new API call.")
     notes += state.get("assumptions", [])
     if state.get("analysis"):
         notes += state["analysis"].notes

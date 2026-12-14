@@ -48,7 +48,9 @@ ADZUNA_BASE_URL = "https://api.adzuna.com/v1/api/jobs"
 ADZUNA_RESULTS_PER_PAGE = 50  # maximum Adzuna allows per call
 ADZUNA_TIMEOUT = 20  # seconds
 ADZUNA_MAX_ATTEMPTS = 2  # retry once on timeout / rate limit / server error
-CACHE_DIR = ".data/cache"  # saved API responses, so the same search never costs a second call
+CACHE_DIR = ".data/cache"  # saved API responses, so the same search within a day costs no second call
+# Job postings change daily, so a saved search is only reused for 24 hours. 0 = never use the cache.
+CACHE_TTL_HOURS = float(os.getenv("CACHE_TTL_HOURS", "24"))
 
 # --- Markets -----------------------------------------------------------
 # Countries our jobs data source (Adzuna) covers -> local currency.

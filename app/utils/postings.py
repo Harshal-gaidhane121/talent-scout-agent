@@ -1,6 +1,7 @@
 """Cleaning up raw job postings: turning Adzuna's JSON into Posting objects and removing duplicates."""
 
 import re
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from app.schemas.search import Posting
 
@@ -9,6 +10,19 @@ def clean_text(text):
     # Adzuna sometimes puts HTML tags like <strong> in titles and descriptions
     text = re.sub(r"<[^>]+>", "", text or "")
     return " ".join(text.split())
+
+
+def clean_url(url):
+    """Remove tracking parameters from a job link.
+
+    Adzuna puts our app_id in every link (utm_source=<app_id>). Links end up in the brief and
+    in samples/ on GitHub, so we strip them. The link still opens the same job.
+    """
+    if not url:
+        return ""
+    parts = urlsplit(url)
+    kept = [(k, v) for k, v in parse_qsl(parts.query) if not k.startswith("utm_")]
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(kept), ""))
 
 
 def parse_posting(raw):
@@ -26,7 +40,7 @@ def parse_posting(raw):
         salary_is_predicted=str(raw.get("salary_is_predicted", "0")) == "1",
         contract_time=raw.get("contract_time"),
         description=clean_text(raw.get("description")),
-        url=raw.get("redirect_url") or "",
+        url=clean_url(raw.get("redirect_url")),
     )
 
 

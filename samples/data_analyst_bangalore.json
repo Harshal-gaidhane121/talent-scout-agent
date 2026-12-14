@@ -1,0 +1,557 @@
+{
+  "request": {
+    "query": null,
+    "role": "Data Analyst",
+    "location": "Bangalore",
+    "seniority": null,
+    "work_mode": null,
+    "currency": null
+  },
+  "role": "Data Analyst",
+  "location": "Bangalore",
+  "country_code": "in",
+  "seniority": null,
+  "work_mode": null,
+  "currency": null,
+  "clarifications": [],
+  "search_plan": {
+    "title_variants": [
+      "Data Analyst",
+      "Data Insights Analyst",
+      "Data Reporting Analyst"
+    ],
+    "location": "Bangalore",
+    "country_code": "in",
+    "max_days_old": 60,
+    "target_postings": 100,
+    "use_synonyms": true,
+    "extra_locations": [
+      "Hyderabad",
+      "Pune",
+      "Mumbai"
+    ]
+  },
+  "market_total": 295,
+  "fetch_attempts": 3,
+  "postings_found": 81,
+  "sample_postings": [
+    {
+      "title": "Data Analyst",
+      "company": "Target",
+      "location": "Bangalore, Karnataka",
+      "url": "https://www.adzuna.in/details/6002220974"
+    },
+    {
+      "title": "Senior Analyst, EDT Data Operations",
+      "company": "Stryker",
+      "location": "Bangalore, Karnataka",
+      "url": "https://www.adzuna.in/details/6002220781"
+    },
+    {
+      "title": "Data Analyst",
+      "company": "Cisco",
+      "location": "Bangalore, Karnataka",
+      "url": "https://www.adzuna.in/details/6002218969"
+    },
+    {
+      "title": "Analyst Planview Platform Data & Reporting",
+      "company": "Magna International, Inc",
+      "location": "Bangalore, Karnataka",
+      "url": "https://www.adzuna.in/details/6002207421"
+    },
+    {
+      "title": "Data Analyst",
+      "company": "Cisco",
+      "location": "Bangalore, Karnataka",
+      "url": "https://www.adzuna.in/details/6001461608"
+    }
+  ],
+  "fetch_log": [
+    "attempt 1: Adzuna: got 50 postings for 'Data Analyst' in 'Bangalore' (202 matching in total)",
+    "attempt 1: 50 fetched, 36 dropped as a different job, 14 unique relevant postings in total",
+    "broaden: Only 14 relevant postings for Data Analyst in the last 30 days; also searched Data Insights Analyst, Data Reporting Analyst and widened to the last 60 days.",
+    "attempt 2: Adzuna: got 50 postings for 'Data Analyst' in 'Bangalore' (295 matching in total)",
+    "attempt 2: Adzuna: got 6 postings for 'Data Insights Analyst' in 'Bangalore' (6 matching in total)",
+    "attempt 2: Adzuna: got 14 postings for 'Data Reporting Analyst' in 'Bangalore' (14 matching in total)",
+    "attempt 2: 70 fetched, 47 dropped as a different job, 22 unique relevant postings in total",
+    "broaden: Still only 22 relevant postings; added Hyderabad, Pune, Mumbai (same tier 1 cities as Bangalore).",
+    "attempt 3: Adzuna: got 50 postings for 'Data Analyst' in 'Hyderabad' (164 matching in total)",
+    "attempt 3: Adzuna: got 50 postings for 'Data Analyst' in 'Pune' (72 matching in total)",
+    "attempt 3: Adzuna: got 50 postings for 'Data Analyst' in 'Mumbai' (62 matching in total)",
+    "attempt 3: 150 fetched, 89 dropped as a different job, 81 unique relevant postings in total"
+  ],
+  "assumptions": [
+    "Only 14 relevant postings for Data Analyst in the last 30 days; also searched Data Insights Analyst, Data Reporting Analyst and widened to the last 60 days.",
+    "Still only 22 relevant postings; added Hyderabad, Pune, Mumbai (same tier 1 cities as Bangalore)."
+  ],
+  "analysis": {
+    "salary": {
+      "currency": "INR",
+      "postings_with_salary": 3,
+      "median": 550000.0,
+      "p25": 425000.0,
+      "p75": 1000000.0,
+      "lowest": 300000.0,
+      "highest": 1450000.0,
+      "confidence": "low",
+      "posting_ids": [
+        "5997996462",
+        "5981947902",
+        "6002066094"
+      ]
+    },
+    "skills": [
+      {
+        "skill": "Analytics",
+        "postings": 5,
+        "share": 6.2,
+        "confidence": "medium",
+        "posting_ids": [
+          "5994548730",
+          "5996249933",
+          "5996255177",
+          "6002218941",
+          "6002220974"
+        ]
+      },
+      {
+        "skill": "Data Management",
+        "postings": 4,
+        "share": 4.9,
+        "confidence": "medium",
+        "posting_ids": [
+          "5980902082",
+          "5996249933",
+          "6000804663",
+          "6000805333"
+        ]
+      },
+      {
+        "skill": "SQL",
+        "postings": 4,
+        "share": 4.9,
+        "confidence": "medium",
+        "posting_ids": [
+          "5979867013",
+          "5998119869",
+          "6000805227",
+          "6002066094"
+        ]
+      },
+      {
+        "skill": "Data Profiling",
+        "postings": 4,
+        "share": 4.9,
+        "confidence": "medium",
+        "posting_ids": [
+          "5979867013",
+          "5980342240",
+          "5980460385",
+          "5980918113"
+        ]
+      },
+      {
+        "skill": "Business Intelligence",
+        "postings": 3,
+        "share": 3.7,
+        "confidence": "medium",
+        "posting_ids": [
+          "6001461608",
+          "6002218969",
+          "6002220974"
+        ]
+      },
+      {
+        "skill": "Python",
+        "postings": 3,
+        "share": 3.7,
+        "confidence": "medium",
+        "posting_ids": [
+          "5998119869",
+          "5999904019",
+          "6000805227"
+        ]
+      },
+      {
+        "skill": "CRM",
+        "postings": 3,
+        "share": 3.7,
+        "confidence": "medium",
+        "posting_ids": [
+          "5996255177",
+          "5998083755",
+          "6000466380"
+        ]
+      },
+      {
+        "skill": "Data Governance",
+        "postings": 3,
+        "share": 3.7,
+        "confidence": "medium",
+        "posting_ids": [
+          "5964769841",
+          "5990726183",
+          "5996249933"
+        ]
+      },
+      {
+        "skill": "Reporting",
+        "postings": 3,
+        "share": 3.7,
+        "confidence": "medium",
+        "posting_ids": [
+          "5964769841",
+          "5996249933",
+          "6000804663"
+        ]
+      },
+      {
+        "skill": "Data Quality",
+        "postings": 3,
+        "share": 3.7,
+        "confidence": "medium",
+        "posting_ids": [
+          "5980918113",
+          "5982295088",
+          "5996249933"
+        ]
+      }
+    ],
+    "demand": {
+      "market_total": 295,
+      "postings_analysed": 81,
+      "companies_hiring": 68,
+      "top_companies": [
+        {
+          "company": "Citigroup",
+          "postings": 5
+        },
+        {
+          "company": "Cisco",
+          "postings": 2
+        },
+        {
+          "company": "Stanley Black and Decker",
+          "postings": 2
+        },
+        {
+          "company": "Schneider Electric",
+          "postings": 2
+        },
+        {
+          "company": "State Street",
+          "postings": 2
+        }
+      ],
+      "posted_recently": 38,
+      "recent_share": 46.9,
+      "confidence": "medium"
+    },
+    "used_peer_cities": true,
+    "notes": [
+      "Skills come from the first ~500 characters of each description (all that Adzuna returns)."
+    ]
+  },
+  "brief": {
+    "role": "Data Analyst",
+    "location": "Bangalore",
+    "currency": "INR",
+    "summary": "Adzuna lists at least 295 open jobs matching 'Data Analyst'. Median posted pay is INR 550,000 a year, from 3 postings that show a salary. Analytics is asked for in 5 of 81 postings (6.2%).",
+    "demand": [
+      {
+        "text": "Adzuna lists at least 295 open Data Analyst jobs in Bangalore.",
+        "fact_ids": [
+          "F1"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "text": "Those 81 postings come from 68 different companies, showing a broad hiring base.",
+        "fact_ids": [
+          "F2"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "text": "Recent activity is high, with 38 of the 81 postings (46.9%) added in the last 7 days.",
+        "fact_ids": [
+          "F3"
+        ],
+        "confidence": "medium"
+      }
+    ],
+    "pay": [
+      {
+        "text": "The median posted pay is INR 550,000 a year, but confidence is low, so treat this as a rough signal.",
+        "fact_ids": [
+          "F5"
+        ],
+        "confidence": "low"
+      },
+      {
+        "text": "Salary ranges are wide, from INR 300,000 to INR 1,450,000 a year, with the middle half between INR 425,000 and INR 1,000,000.",
+        "fact_ids": [
+          "F6",
+          "F7"
+        ],
+        "confidence": "low"
+      }
+    ],
+    "skills": [
+      {
+        "text": "Analytics is the most frequently requested skill, appearing in 5 of 81 postings (6.2%).",
+        "fact_ids": [
+          "F8"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "text": "SQL, Data Management, and Data Profiling each show up in 4 postings (4.9%); these should be treated as near\u2011must\u2011haves.",
+        "fact_ids": [
+          "F9",
+          "F10",
+          "F11"
+        ],
+        "confidence": "medium"
+      },
+      {
+        "text": "Business Intelligence, Python, CRM, Data Governance, Reporting, and Data Quality appear in 3 postings each (3.7%) and are useful differentiators but not core requirements.",
+        "fact_ids": [
+          "F12",
+          "F13",
+          "F14",
+          "F15",
+          "F16",
+          "F17"
+        ],
+        "confidence": "medium"
+      }
+    ],
+    "outlook": [
+      {
+        "text": "A large pool of open roles across many firms means candidates have strong options, so filling a role may be slower and will require a competitive offer and fast process.",
+        "fact_ids": [
+          "F1",
+          "F2",
+          "F3"
+        ],
+        "confidence": "medium"
+      }
+    ],
+    "facts": [
+      {
+        "id": "F1",
+        "topic": "demand",
+        "text": "Adzuna lists at least 295 open jobs matching 'Data Analyst'.",
+        "confidence": "medium",
+        "posting_ids": []
+      },
+      {
+        "id": "F2",
+        "topic": "demand",
+        "text": "The 81 postings analysed come from 68 different companies.",
+        "confidence": "medium",
+        "posting_ids": []
+      },
+      {
+        "id": "F3",
+        "topic": "demand",
+        "text": "38 of the 81 postings (46.9%) were posted in the last 7 days.",
+        "confidence": "medium",
+        "posting_ids": []
+      },
+      {
+        "id": "F4",
+        "topic": "demand",
+        "text": "Companies with the most postings: Citigroup (5), Cisco (2), Stanley Black and Decker (2), Schneider Electric (2), State Street (2).",
+        "confidence": "medium",
+        "posting_ids": []
+      },
+      {
+        "id": "F5",
+        "topic": "pay",
+        "text": "Median posted pay is INR 550,000 a year, from 3 postings that show a salary.",
+        "confidence": "low",
+        "posting_ids": [
+          "5997996462",
+          "5981947902",
+          "6002066094"
+        ]
+      },
+      {
+        "id": "F6",
+        "topic": "pay",
+        "text": "The middle half of those postings pay between INR 425,000 and INR 1,000,000 a year.",
+        "confidence": "low",
+        "posting_ids": [
+          "5997996462",
+          "5981947902",
+          "6002066094"
+        ]
+      },
+      {
+        "id": "F7",
+        "topic": "pay",
+        "text": "Posted pay ranges from INR 300,000 to INR 1,450,000 a year.",
+        "confidence": "low",
+        "posting_ids": [
+          "5997996462",
+          "5981947902",
+          "6002066094"
+        ]
+      },
+      {
+        "id": "F8",
+        "topic": "skills",
+        "text": "Analytics is asked for in 5 of 81 postings (6.2%).",
+        "confidence": "medium",
+        "posting_ids": [
+          "5994548730",
+          "5996249933",
+          "5996255177",
+          "6002218941",
+          "6002220974"
+        ]
+      },
+      {
+        "id": "F9",
+        "topic": "skills",
+        "text": "Data Management is asked for in 4 of 81 postings (4.9%).",
+        "confidence": "medium",
+        "posting_ids": [
+          "5980902082",
+          "5996249933",
+          "6000804663",
+          "6000805333"
+        ]
+      },
+      {
+        "id": "F10",
+        "topic": "skills",
+        "text": "SQL is asked for in 4 of 81 postings (4.9%).",
+        "confidence": "medium",
+        "posting_ids": [
+          "5979867013",
+          "5998119869",
+          "6000805227",
+          "6002066094"
+        ]
+      },
+      {
+        "id": "F11",
+        "topic": "skills",
+        "text": "Data Profiling is asked for in 4 of 81 postings (4.9%).",
+        "confidence": "medium",
+        "posting_ids": [
+          "5979867013",
+          "5980342240",
+          "5980460385",
+          "5980918113"
+        ]
+      },
+      {
+        "id": "F12",
+        "topic": "skills",
+        "text": "Business Intelligence is asked for in 3 of 81 postings (3.7%).",
+        "confidence": "medium",
+        "posting_ids": [
+          "6001461608",
+          "6002218969",
+          "6002220974"
+        ]
+      },
+      {
+        "id": "F13",
+        "topic": "skills",
+        "text": "Python is asked for in 3 of 81 postings (3.7%).",
+        "confidence": "medium",
+        "posting_ids": [
+          "5998119869",
+          "5999904019",
+          "6000805227"
+        ]
+      },
+      {
+        "id": "F14",
+        "topic": "skills",
+        "text": "CRM is asked for in 3 of 81 postings (3.7%).",
+        "confidence": "medium",
+        "posting_ids": [
+          "5996255177",
+          "5998083755",
+          "6000466380"
+        ]
+      },
+      {
+        "id": "F15",
+        "topic": "skills",
+        "text": "Data Governance is asked for in 3 of 81 postings (3.7%).",
+        "confidence": "medium",
+        "posting_ids": [
+          "5964769841",
+          "5990726183",
+          "5996249933"
+        ]
+      },
+      {
+        "id": "F16",
+        "topic": "skills",
+        "text": "Reporting is asked for in 3 of 81 postings (3.7%).",
+        "confidence": "medium",
+        "posting_ids": [
+          "5964769841",
+          "5996249933",
+          "6000804663"
+        ]
+      },
+      {
+        "id": "F17",
+        "topic": "skills",
+        "text": "Data Quality is asked for in 3 of 81 postings (3.7%).",
+        "confidence": "medium",
+        "posting_ids": [
+          "5980918113",
+          "5982295088",
+          "5996249933"
+        ]
+      }
+    ],
+    "example_postings": [
+      {
+        "title": "Data Analyst",
+        "company": "Target",
+        "url": "https://www.adzuna.in/details/6002220974"
+      },
+      {
+        "title": "Senior Analyst, EDT Data Operations",
+        "company": "Stryker",
+        "url": "https://www.adzuna.in/details/6002220781"
+      },
+      {
+        "title": "Data Analyst",
+        "company": "Cisco",
+        "url": "https://www.adzuna.in/details/6002218969"
+      },
+      {
+        "title": "Analyst Planview Platform Data & Reporting",
+        "company": "Magna International, Inc",
+        "url": "https://www.adzuna.in/details/6002207421"
+      },
+      {
+        "title": "Data Analyst",
+        "company": "Cisco",
+        "url": "https://www.adzuna.in/details/6001461608"
+      }
+    ],
+    "run_notes": [
+      "Searched Adzuna (in) for Data Analyst, Data Insights Analyst, Data Reporting Analyst in Bangalore, Hyderabad, Pune, Mumbai, postings from the last 60 days, 3 fetch round(s).",
+      "Every number is calculated in Python from the postings; the LLM only wrote the wording.",
+      "Only 14 relevant postings for Data Analyst in the last 30 days; also searched Data Insights Analyst, Data Reporting Analyst and widened to the last 60 days.",
+      "Still only 22 relevant postings; added Hyderabad, Pune, Mumbai (same tier 1 cities as Bangalore).",
+      "Skills come from the first ~500 characters of each description (all that Adzuna returns).",
+      "The written summary had numbers not found in the evidence (300), so a plain summary is used."
+    ],
+    "written_by": "llm"
+  },
+  "errors": []
+}

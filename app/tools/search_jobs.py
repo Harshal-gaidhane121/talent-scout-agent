@@ -37,6 +37,8 @@ def search_jobs(title: str, location: str, country_code: str, max_days_old: int 
             text = f"Search failed for '{title}' in '{location or 'whole country'}': {e}"
             return text, {"postings": [], "total_count": 0, "error": text}
         source = "Adzuna"
+        if data.get("_from_cache_fetched_at"):
+            source = f"Adzuna (saved copy fetched at {data['_from_cache_fetched_at'][:16].replace('T', ' ')} UTC)"
 
     postings = [parse_posting(r) for r in data.get("results", [])]
     total = int(data.get("count") or 0)

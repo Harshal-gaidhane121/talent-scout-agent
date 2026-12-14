@@ -2,18 +2,22 @@
 
     python cli.py "Data Analyst" "Bangalore"
     python cli.py "Engineer" "Texas" --seniority senior
+    python cli.py "Engineer" "Texas" --save engineer_texas   (writes samples/engineer_texas.md + .json)
 
 Shows the human-in-the-loop cycle explicitly:
     invoke(input) -> paused with __interrupt__ -> ask in terminal -> invoke(Command(resume=...))
 """
 
 import argparse
+import json
 import sys
 import uuid
+from pathlib import Path
 
 from langgraph.types import Command
 
 from app.agent.graph import build_graph
+from app.agent.runner import summarise_result
 from app.schemas.request import HiringRequest
 from app.utils.render import to_markdown
 
@@ -40,6 +44,38 @@ def run(request: HiringRequest) -> dict:
     return result
 
 
+def save_sample(name, request, final):
+    """Write samples/<name>.md (request, questions asked, answers, brief) and samples/<name>.json."""
+    folder = Path("samples")
+    folder.mkdir(exist_ok=True)
+
+    lines = ["## Request", ""]
+    lines.append(f"- Role: {request.role}")
+    lines.append(f"- Location: {request.location}")
+    for label, value in [("Seniority", request.seniority), ("Work mode", request.work_mode),
+                         ("Currency", request.currency)]:
+        if value:
+            lines.append(f"- {label}: {value}")
+    lines.append("")
+    qas = final.get("clarifications", [])
+    lines.append("## Clarifying questions")
+    lines.append("")
+    if qas:
+        for qa in qas:
+            lines.append(f"- (round {qa.round}) **Q:** {qa.question}")
+            lines.append(f"  **A:** {qa.answer}")
+    else:
+        lines.append("- None: the request was clear, so the agent did not pause.")
+    lines += ["", "---", ""]
+
+    markdown = "\n".join(lines) + "\n" + to_markdown(final["brief"])
+    (folder / f"{name}.md").write_text(markdown, encoding="utf-8")
+
+    data = {"request": request.model_dump(), **summarise_result(final)}
+    (folder / f"{name}.json").write_text(json.dumps(data, indent=2, default=str), encoding="utf-8")
+    print(f"\nSaved samples/{name}.md and samples/{name}.json")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description="Talent Market Scout Agent")
     p.add_argument("role")
@@ -47,6 +83,7 @@ def main() -> None:
     p.add_argument("--seniority")
     p.add_argument("--work-mode", choices=["remote", "onsite", "hybrid"])
     p.add_argument("--currency")
+    p.add_argument("--save", metavar="NAME", help="save the run to samples/NAME.md and samples/NAME.json")
     args = p.parse_args()
 
     req = HiringRequest(
@@ -94,6 +131,8 @@ def main() -> None:
     if final.get("brief"):
         print("\n" + "=" * 70 + "\n")
         print(to_markdown(final["brief"]))
+        if args.save:
+            save_sample(args.save, req, final)
 
 
 if __name__ == "__main__":
