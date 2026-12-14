@@ -4,8 +4,8 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
 
-from app.agent.nodes import clarify, search
-from app.agent.routing import route_after_assess, route_after_fetch
+from app.agent.nodes import analyse, clarify, search
+from app.agent.routing import after_fetch, route_after_assess
 from app.agent.state import ScoutState
 
 
@@ -19,6 +19,8 @@ def build_graph(checkpointer=None):
     g.add_node("plan_search", search.plan_search)
     g.add_node("fetch_postings", search.fetch_postings)
     g.add_node("broaden_search", search.broaden_search)
+    g.add_node("extract_skills", analyse.extract_skills)
+    g.add_node("compute_stats", analyse.compute_stats)
 
     g.add_edge(START, "intake")
     g.add_edge("intake", "assess_request")
@@ -30,11 +32,15 @@ def build_graph(checkpointer=None):
     g.add_edge("ask_user", "assess_request")
     g.add_edge("reply_without_search", END)
     g.add_edge("plan_search", "fetch_postings")
-    # Decision 2: enough postings -> continue, too few -> widen and fetch again (max 2 retries)
+    # Decision 2: too few postings -> widen and fetch again (max 2 retries),
+    # enough -> read skills from all batches in parallel (Send API)
     g.add_conditional_edges(
-        "fetch_postings", route_after_fetch, {"broaden_search": "broaden_search", "enough": END}
+        "fetch_postings", after_fetch, ["broaden_search", "extract_skills", "compute_stats"]
     )
     g.add_edge("broaden_search", "fetch_postings")
+    # compute_stats waits until every extract_skills batch has finished
+    g.add_edge("extract_skills", "compute_stats")
+    g.add_edge("compute_stats", END)
 
     # The checkpointer saves state after every node under a thread_id.
     # Without it, interrupt() cannot work: there'd be nothing to resume from.
@@ -51,6 +57,12 @@ def make_serializer():
         ("app.schemas.request", "ClarificationQA"),
         ("app.schemas.search", "SearchPlan"),
         ("app.schemas.search", "Posting"),
+        ("app.schemas.analysis", "PostingSkills"),
+        ("app.schemas.analysis", "MarketAnalysis"),
+        ("app.schemas.analysis", "SalaryStats"),
+        ("app.schemas.analysis", "SkillStat"),
+        ("app.schemas.analysis", "DemandStats"),
+        ("app.schemas.analysis", "CompanyCount"),
     ]
     return JsonPlusSerializer(allowed_msgpack_modules=allowed)
 

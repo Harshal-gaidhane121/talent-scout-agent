@@ -1,6 +1,7 @@
 import operator
 from typing import Annotated, Optional, TypedDict
 
+from app.schemas.analysis import MarketAnalysis, PostingSkills
 from app.schemas.request import ClarificationQA, HiringRequest, RequestAssessment
 from app.schemas.search import Posting, SearchPlan
 
@@ -27,6 +28,12 @@ class ScoutState(TypedDict, total=False):
     market_total: int  # how many matching jobs Adzuna says exist (it only sends us 50 per call)
     fetch_attempts: int  # how many times we ran fetch_postings
     fetch_log: Annotated[list[str], operator.add]  # what each search returned, for the run notes
+
+    # analysis step
+    skill_batch: list[Posting]  # only inside one parallel extract_skills run (sent with Send)
+    skill_role: str  # role name sent along with each batch
+    posting_skills: Annotated[list[PostingSkills], operator.add]  # every batch adds its results
+    analysis: Optional[MarketAnalysis]  # pay, skills and demand numbers
 
     # notes that go into the final brief
     assumptions: Annotated[list[str], operator.add]

@@ -18,11 +18,23 @@ DEFAULT_MAX_DAYS_OLD = 30  # only look at postings from the last 30 days by defa
 MAX_TITLE_VARIANTS = 3  # at most 3 job titles per search (also limits API calls)
 
 # --- Enough postings? / broadening -------------------------------------
-# Below 25 postings, medians and skill percentages are too easy to swing by a few postings.
-MIN_RELEVANT_POSTINGS = int(os.getenv("MIN_RELEVANT_POSTINGS", "25"))
+# ~30 data points is the common statistical rule of thumb for a usable sample:
+# at 30 a percentage is accurate to about +-18 points, at 10 only about +-31.
+# Same number as HIGH_CONFIDENCE_MIN below, so "enough postings" = enough for High confidence.
+MIN_RELEVANT_POSTINGS = int(os.getenv("MIN_RELEVANT_POSTINGS", "30"))
 MAX_BROADEN_RETRIES = 2  # spec: broaden at most twice, then continue with what we have
 BROADENED_MAX_DAYS_OLD = 60  # retry 1: look further back in time (pay barely changes in a month)
 MAX_PEER_CITIES = 3  # retry 2: search up to 3 cities of the same tier
+
+# --- Analysis ------------------------------------------------------------
+SKILLS_MODEL = FALLBACK_MODEL  # skill extraction is simple, so the smaller, faster model is enough
+SKILL_BATCH_SIZE = 10  # postings per LLM call; batches run in parallel (LangGraph Send API)
+TOP_SKILLS = 10
+TOP_COMPANIES = 5
+FRESH_DAYS = 7  # "posted recently" = in the last 7 days
+# confidence of each insight, from how many data points it was calculated from
+HIGH_CONFIDENCE_MIN = 30
+MEDIUM_CONFIDENCE_MIN = 10
 
 # --- Jobs data ---------------------------------------------------------
 # "sample" = read saved postings from tests/fixtures (free, for development)

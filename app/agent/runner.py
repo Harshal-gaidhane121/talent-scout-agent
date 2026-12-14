@@ -60,6 +60,12 @@ def build_response(session_id, result):
         f"{summary['role']} in {summary['location']} "
         f"({summary['market_total']} matching jobs on Adzuna)."
     )
+    salary = summary["analysis"]["salary"] if summary["analysis"] else None
+    if salary:
+        reply += (
+            f" Median pay {salary['median']:,.0f} {salary['currency']} a year "
+            f"(from {salary['postings_with_salary']} postings that show a salary)."
+        )
     return {"session_id": session_id, "status": "completed", "reply": reply, "result": summary}
 
 
@@ -86,5 +92,6 @@ def summarise_result(result):
         ],
         "fetch_log": result.get("fetch_log", []),
         "assumptions": result.get("assumptions", []),
+        "analysis": result["analysis"].model_dump() if result.get("analysis") else None,
         "errors": result.get("errors", []),
     }

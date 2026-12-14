@@ -1,3 +1,5 @@
+from langgraph.types import Send
+
 from app import config
 from app.agent.state import ScoutState
 
@@ -45,3 +47,24 @@ def route_after_fetch(state: ScoutState) -> str:
     if retries_done < config.MAX_BROADEN_RETRIES:
         return "broaden_search"
     return "enough"
+
+
+def after_fetch(state: ScoutState):
+    """What runs after fetch_postings.
+
+    Too few postings -> broaden_search.
+    Otherwise -> split the postings into batches and send each batch to its own
+    extract_skills run. LangGraph runs them in parallel and waits for all of them.
+    No postings at all -> straight to compute_stats (nothing to read).
+    """
+    if route_after_fetch(state) == "broaden_search":
+        return "broaden_search"
+
+    postings = state.get("postings", [])
+    if not postings:
+        return "compute_stats"
+
+    role = state["search_plan"].title_variants[0]
+    size = config.SKILL_BATCH_SIZE
+    batches = [postings[i:i + size] for i in range(0, len(postings), size)]
+    return [Send("extract_skills", {"skill_batch": batch, "skill_role": role}) for batch in batches]
