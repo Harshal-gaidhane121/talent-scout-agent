@@ -24,7 +24,7 @@ def build_facts(analysis: MarketAnalysis, role: str):
     # ---- demand ----
     d = analysis.demand
     if d.market_total:
-        add("demand", f"Adzuna lists at least {d.market_total} open jobs matching '{role}'.", d.confidence)
+        add("demand", f"Adzuna lists at least {d.market_total} open jobs with '{role}' in the job title.", d.confidence)
     if d.postings_analysed:
         add("demand", f"The {d.postings_analysed} postings analysed come from {d.companies_hiring} different companies.",
             d.confidence)

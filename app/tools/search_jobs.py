@@ -24,7 +24,9 @@ def search_jobs(title: str, location: str, country_code: str, max_days_old: int 
         source = "SAMPLE FILE"
     else:
         params = {
-            "what": title,
+            # title_only: match the words in the job TITLE only. With "what", Adzuna also matches
+            # descriptions, and in a live test 36 of 50 "Data Analyst" results were other jobs.
+            "title_only": title,
             "max_days_old": max_days_old,
             "results_per_page": config.ADZUNA_RESULTS_PER_PAGE,
             "sort_by": "date",

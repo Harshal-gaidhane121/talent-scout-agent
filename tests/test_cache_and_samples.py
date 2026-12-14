@@ -121,3 +121,17 @@ def test_save_sample_writes_markdown_and_json(monkeypatch, tmp_path):
     assert "# Talent market brief" in md
     data = json.loads((tmp_path / "samples" / "test_run.json").read_text(encoding="utf-8"))
     assert data["request"]["role"] == "Data Analyst" and data["brief"]["facts"]
+
+
+# ---- search by title only ----
+
+def test_tool_searches_job_titles_only(monkeypatch):
+    from app.tools.search_jobs import search_jobs
+    monkeypatch.setattr(config, "JOBS_SOURCE", "adzuna")
+    sent = {}
+    monkeypatch.setattr(adzuna, "call_adzuna", lambda country, params: sent.update(params) or {"results": []})
+
+    search_jobs.invoke({"title": "Data Analyst", "location": "Bangalore", "country_code": "in"})
+
+    assert sent["title_only"] == "Data Analyst"
+    assert "what" not in sent  # "what" also matches descriptions, which brought in other jobs

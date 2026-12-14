@@ -11,43 +11,42 @@
 
 # Talent market brief: Data Analyst, Bangalore
 
-Adzuna lists at least 295 open jobs matching 'Data Analyst'. Median posted pay is INR 550,000 a year, from 3 postings that show a salary. Analytics is asked for in 5 of 81 postings (6.2%).
+Adzuna lists at least 61 open jobs with 'Data Analyst' in the job title. Median posted pay is INR 1,600,000 a year, from 3 postings that show a salary. Business Intelligence is asked for in 6 of 50 postings (12.0%).
 
 ## Open postings and demand
-- Adzuna lists at least 295 open Data Analyst jobs in Bangalore. _[medium confidence; evidence: F1]_
-- Those 81 postings come from 68 different companies, showing a broad hiring base. _[medium confidence; evidence: F2]_
-- Recent activity is high, with 38 of the 81 postings (46.9%) added in the last 7 days. _[medium confidence; evidence: F3]_
+- Adzuna lists at least 61 open jobs with 'Data Analyst' in the title. _[high confidence; evidence: F1]_
+- The 50 postings analysed come from 43 different companies, showing a broad hiring base. _[high confidence; evidence: F2]_
+- 24 of the 50 postings (48.0%) were posted in the last 7 days, indicating a fast‑moving market. _[high confidence; evidence: F3]_
 
 ## Pay
-- The median posted pay is INR 550,000 a year, but confidence is low, so treat this as a rough signal. _[low confidence; evidence: F5]_
-- Salary ranges are wide, from INR 300,000 to INR 1,450,000 a year, with the middle half between INR 425,000 and INR 1,000,000. _[low confidence; evidence: F6, F7]_
+- Pay data is a rough signal: the median posted salary is INR 1,600,000 a year, with the middle half ranging from INR 1,525,000 to INR 1,775,000, and the overall range from INR 1,450,000 to INR 1,950,000. _[low confidence; evidence: F5, F6, F7]_
 
 ## Top skills
-- Analytics is the most frequently requested skill, appearing in 5 of 81 postings (6.2%). _[medium confidence; evidence: F8]_
-- SQL, Data Management, and Data Profiling each show up in 4 postings (4.9%); these should be treated as near‑must‑haves. _[medium confidence; evidence: F9, F10, F11]_
-- Business Intelligence, Python, CRM, Data Governance, Reporting, and Data Quality appear in 3 postings each (3.7%) and are useful differentiators but not core requirements. _[medium confidence; evidence: F12, F13, F14, F15, F16, F17]_
+- No skill reaches the 20% threshold, but the most common requirements are Business Intelligence, SQL and Reporting, each appearing in 6 of 50 postings (12.0%). _[high confidence; evidence: F8, F9, F10]_
+- Other frequently mentioned skills include Analytics (8.0%), Data Management, Data Analytics, Python, AI and Data (each 6.0%), and Cloud Data (4.0%). _[high confidence; evidence: F11, F12, F13, F14, F15, F16, F17]_
 
 ## Hiring outlook
-- A large pool of open roles across many firms means candidates have strong options, so filling a role may be slower and will require a competitive offer and fast process. _[medium confidence; evidence: F1, F2, F3]_
+- With dozens of openings across many firms and half of them posted this week, candidate competition is high and offers need to be attractive and swift. _[high confidence; evidence: F1, F2, F3]_
+- Companies such as Target, Cisco, BlackRock, Smiths Detection and Euromonitor each have multiple listings, so top talent may be courted by several of these employers. _[high confidence; evidence: F4]_
 
 ## Evidence
-- **F1** Adzuna lists at least 295 open jobs matching 'Data Analyst'. _[medium]_
-- **F2** The 81 postings analysed come from 68 different companies. _[medium]_
-- **F3** 38 of the 81 postings (46.9%) were posted in the last 7 days. _[medium]_
-- **F4** Companies with the most postings: Citigroup (5), Cisco (2), Stanley Black and Decker (2), Schneider Electric (2), State Street (2). _[medium]_
-- **F5** Median posted pay is INR 550,000 a year, from 3 postings that show a salary. (from 3 postings) _[low]_
-- **F6** The middle half of those postings pay between INR 425,000 and INR 1,000,000 a year. (from 3 postings) _[low]_
-- **F7** Posted pay ranges from INR 300,000 to INR 1,450,000 a year. (from 3 postings) _[low]_
-- **F8** Analytics is asked for in 5 of 81 postings (6.2%). (from 5 postings) _[medium]_
-- **F9** Data Management is asked for in 4 of 81 postings (4.9%). (from 4 postings) _[medium]_
-- **F10** SQL is asked for in 4 of 81 postings (4.9%). (from 4 postings) _[medium]_
-- **F11** Data Profiling is asked for in 4 of 81 postings (4.9%). (from 4 postings) _[medium]_
-- **F12** Business Intelligence is asked for in 3 of 81 postings (3.7%). (from 3 postings) _[medium]_
-- **F13** Python is asked for in 3 of 81 postings (3.7%). (from 3 postings) _[medium]_
-- **F14** CRM is asked for in 3 of 81 postings (3.7%). (from 3 postings) _[medium]_
-- **F15** Data Governance is asked for in 3 of 81 postings (3.7%). (from 3 postings) _[medium]_
-- **F16** Reporting is asked for in 3 of 81 postings (3.7%). (from 3 postings) _[medium]_
-- **F17** Data Quality is asked for in 3 of 81 postings (3.7%). (from 3 postings) _[medium]_
+- **F1** Adzuna lists at least 61 open jobs with 'Data Analyst' in the job title. _[high]_
+- **F2** The 50 postings analysed come from 43 different companies. _[high]_
+- **F3** 24 of the 50 postings (48.0%) were posted in the last 7 days. _[high]_
+- **F4** Companies with the most postings: Target (2), Cisco (2), BlackRock (2), Smiths Detection (2), Euromonitor (2). _[high]_
+- **F5** Median posted pay is INR 1,600,000 a year, from 3 postings that show a salary. (from 3 postings) _[low]_
+- **F6** The middle half of those postings pay between INR 1,525,000 and INR 1,775,000 a year. (from 3 postings) _[low]_
+- **F7** Posted pay ranges from INR 1,450,000 to INR 1,950,000 a year. (from 3 postings) _[low]_
+- **F8** Business Intelligence is asked for in 6 of 50 postings (12.0%). (from 6 postings) _[high]_
+- **F9** SQL is asked for in 6 of 50 postings (12.0%). (from 6 postings) _[high]_
+- **F10** Reporting is asked for in 6 of 50 postings (12.0%). (from 6 postings) _[high]_
+- **F11** Analytics is asked for in 4 of 50 postings (8.0%). (from 4 postings) _[high]_
+- **F12** Data Management is asked for in 3 of 50 postings (6.0%). (from 3 postings) _[high]_
+- **F13** Data Analytics is asked for in 3 of 50 postings (6.0%). (from 3 postings) _[high]_
+- **F14** Python is asked for in 3 of 50 postings (6.0%). (from 3 postings) _[high]_
+- **F15** AI is asked for in 3 of 50 postings (6.0%). (from 3 postings) _[high]_
+- **F16** Data is asked for in 3 of 50 postings (6.0%). (from 3 postings) _[high]_
+- **F17** Cloud Data is asked for in 2 of 50 postings (4.0%). (from 2 postings) _[high]_
 
 ## Example postings
 - [Data Analyst](https://www.adzuna.in/details/6002220974), Target
@@ -57,9 +56,8 @@ Adzuna lists at least 295 open jobs matching 'Data Analyst'. Median posted pay i
 - [Data Analyst](https://www.adzuna.in/details/6001461608), Cisco
 
 ## Run notes
-- Searched Adzuna (in) for Data Analyst, Data Insights Analyst, Data Reporting Analyst in Bangalore, Hyderabad, Pune, Mumbai, postings from the last 60 days, 3 fetch round(s).
+- Searched Adzuna (in) for Data Analyst in Bangalore, postings from the last 30 days, 1 fetch round(s).
 - Every number is calculated in Python from the postings; the LLM only wrote the wording.
-- Only 14 relevant postings for Data Analyst in the last 30 days; also searched Data Insights Analyst, Data Reporting Analyst and widened to the last 60 days.
-- Still only 22 relevant postings; added Hyderabad, Pune, Mumbai (same tier 1 cities as Bangalore).
+- Some searches were answered from a saved copy less than 24 hours old instead of a new API call.
 - Skills come from the first ~500 characters of each description (all that Adzuna returns).
-- The written summary had numbers not found in the evidence (300), so a plain summary is used.
+- The written summary had numbers not found in the evidence (60), so a plain summary is used.

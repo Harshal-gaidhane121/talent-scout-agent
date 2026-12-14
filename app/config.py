@@ -35,6 +35,8 @@ FRESH_DAYS = 7  # "posted recently" = in the last 7 days
 # confidence of each insight, from how many data points it was calculated from
 HIGH_CONFIDENCE_MIN = 30
 MEDIUM_CONFIDENCE_MIN = 10
+# the brief may only call a skill a "must-have" if at least this % of postings ask for it
+MUST_HAVE_SKILL_SHARE = 20
 
 # --- Jobs data ---------------------------------------------------------
 # "sample" = read saved postings from tests/fixtures (free, for development)

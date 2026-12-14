@@ -47,7 +47,8 @@ def numbers_in(text):
 
 def unknown_numbers(text, facts):
     """Numbers in the text that don't appear in any of the facts."""
-    allowed = set()
+    # our own must-have threshold is a rule, not a data number, so the brief may mention it
+    allowed = {str(config.MUST_HAVE_SKILL_SHARE)}
     for f in facts:
         allowed |= numbers_in(f.text)
     # small numbers like "top 3 skills" are fine without a source
@@ -134,7 +135,7 @@ def write_brief(state: ScoutState):
     if facts:
         fact_lines = "\n".join(f"{f.id} [{f.topic}, confidence {f.confidence}]: {f.text}" for f in facts)
         messages = [
-            SystemMessage(prompts.BRIEF_SYSTEM),
+            SystemMessage(prompts.BRIEF_SYSTEM.format(must_have=config.MUST_HAVE_SKILL_SHARE)),
             HumanMessage(prompts.BRIEF_USER.format(role=role, location=location, facts=fact_lines)),
         ]
         try:

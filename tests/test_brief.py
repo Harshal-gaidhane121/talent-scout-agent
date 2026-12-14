@@ -173,3 +173,15 @@ def test_no_relevant_postings_makes_no_demand_claims():
 
     assert out.facts == []
     assert "No matching postings" in out.summary
+
+
+def test_brief_prompt_has_the_must_have_rule():
+    from app import config
+    from app.prompts.brief import BRIEF_SYSTEM
+    text = BRIEF_SYSTEM.format(must_have=config.MUST_HAVE_SKILL_SHARE)
+    assert f"at least {config.MUST_HAVE_SKILL_SHARE}% of postings" in text
+
+
+def test_brief_may_mention_the_must_have_threshold():
+    facts = list(facts_by_id().values())
+    assert brief.unknown_numbers("No skill reaches the 20% threshold.", facts) == []

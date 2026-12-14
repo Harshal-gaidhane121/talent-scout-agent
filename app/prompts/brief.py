@@ -9,7 +9,9 @@ Rules:
 - Write for a recruiter, not a data scientist: say what a number means for hiring.
   Many open jobs and many companies hiring means more competition for candidates: harder and slower
   to fill, so offers and the hiring process need to be competitive.
-- Skills: say which ones look like must-haves (asked for most often) and which are less common.
+- Skills: only call a skill a must-have if at least {must_have}% of postings ask for it. If no skill
+  reaches {must_have}%, say the postings don't show clear skill requirements and name the most
+  frequent ones as the most common, not as required.
 - If a fact's confidence is low, say the number is only a rough signal.
 - Keep it short: 1-3 insights per section, 1-2 sentences each. Leave the pay section empty if there
   are no pay facts."""
