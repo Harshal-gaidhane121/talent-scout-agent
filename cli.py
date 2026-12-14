@@ -16,10 +16,12 @@ from pathlib import Path
 
 from langgraph.types import Command
 
+from app import config as settings
 from app.agent.graph import build_graph
 from app.agent.runner import summarise_result
 from app.schemas.request import HiringRequest
 from app.utils.render import to_markdown
+from app.utils.run_log import RunLogger
 
 
 def _ask_in_terminal(payload: dict) -> list[str]:
@@ -34,13 +36,25 @@ def run(request: HiringRequest) -> dict:
     graph = build_graph()
     # One thread_id = one run. The checkpointer stores this run's state under it,
     # which is how the resume call finds the paused run again.
-    config = {"configurable": {"thread_id": str(uuid.uuid4())}}
+    thread_id = str(uuid.uuid4())
+    config = {"configurable": {"thread_id": thread_id}}
+    logger = None
+    if settings.SAVE_RUN_LOGS:
+        logger = RunLogger(thread_id)
+        config["callbacks"] = [logger]
+        logger.user_message(request.as_text(), resuming=False)
 
     result = graph.invoke({"request": request}, config)
     while result.get("__interrupt__"):
         payload = result["__interrupt__"][0].value  # what the node passed to interrupt()
         answers = _ask_in_terminal(payload)
+        if logger:
+            logger.user_message(answers, resuming=True)
         result = graph.invoke(Command(resume=answers), config)  # same thread_id -> resumes
+
+    if logger:
+        logger.finished("completed" if result.get("brief") else "reply", result.get("reply") or "brief written")
+        print(f"\nFull log of this run: {logger.path}")
     return result
 
 

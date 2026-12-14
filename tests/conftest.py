@@ -14,8 +14,9 @@ class AlwaysFailsLLM:
 
 
 @pytest.fixture(autouse=True)
-def stay_offline(monkeypatch):
+def stay_offline(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "JOBS_SOURCE", "sample")
+    monkeypatch.setattr(config, "LOG_DIR", str(tmp_path / "logs"))  # test runs don't fill up logs/
     monkeypatch.setattr(clarify, "get_assessor", lambda: AlwaysFailsLLM())
     monkeypatch.setattr(search, "get_planner", lambda: AlwaysFailsLLM())
     monkeypatch.setattr(search, "get_fetch_llm", lambda: AlwaysFailsLLM())

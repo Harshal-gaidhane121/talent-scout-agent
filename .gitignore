@@ -22,3 +22,6 @@ Thumbs.db
 
 # private notes
 notes/
+
+# run logs (prompts and answers of every run)
+logs/

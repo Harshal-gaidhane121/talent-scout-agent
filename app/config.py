@@ -38,6 +38,11 @@ MEDIUM_CONFIDENCE_MIN = 10
 # the brief may only call a skill a "must-have" if at least this % of postings ask for it
 MUST_HAVE_SKILL_SHARE = 20
 
+# --- Run logs ------------------------------------------------------------
+# Every run writes a readable log (steps, prompts, LLM answers, searches) to logs/. Set to false to turn off.
+SAVE_RUN_LOGS = os.getenv("SAVE_RUN_LOGS", "true").lower() == "true"
+LOG_DIR = "logs"
+
 # --- Jobs data ---------------------------------------------------------
 # "sample" = read saved postings from tests/fixtures (free, for development)
 # "adzuna" = real API calls (we only have a few, use for final testing)

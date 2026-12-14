@@ -8,9 +8,11 @@ import uuid
 
 from langgraph.types import Command
 
+from app import config
 from app.agent.graph import build_graph
 from app.schemas.request import HiringRequest
 from app.utils.render import to_markdown
+from app.utils.run_log import RunLogger
 
 graph = build_graph()
 
@@ -33,13 +35,27 @@ def handle_message(session_id, message):
     - no session, unknown session, or the old run already finished -> start a new run
     - session of a paused run -> this message is the answer, resume the run
     """
-    if session_id and is_waiting_for_answer(session_id):
-        result = graph.invoke(Command(resume=message), thread_config(session_id))
-    else:
+    resuming = bool(session_id) and is_waiting_for_answer(session_id)
+    if not resuming:
         session_id = str(uuid.uuid4())
-        request = HiringRequest(query=message)
-        result = graph.invoke({"request": request}, thread_config(session_id))
-    return build_response(session_id, result)
+
+    run_config = thread_config(session_id)
+    logger = None
+    if config.SAVE_RUN_LOGS:
+        # the logger is handed down to every node, LLM call and tool call of this run
+        logger = RunLogger(session_id)
+        run_config["callbacks"] = [logger]
+        logger.user_message(message, resuming)
+
+    if resuming:
+        result = graph.invoke(Command(resume=message), run_config)
+    else:
+        result = graph.invoke({"request": HiringRequest(query=message)}, run_config)
+
+    response = build_response(session_id, result)
+    if logger:
+        logger.finished(response["status"], response["reply"])
+    return response
 
 
 def build_response(session_id, result):

@@ -80,7 +80,11 @@ Open http://localhost:8501 and type e.g. *Data Analyst in Bangalore*. Each brief
 next message answers the agent's questions. Response `status` is `needs_input`, `reply` (small talk) or `completed`
 (the brief in Markdown in `reply`, and as JSON in `result.brief`). `POST /chat/reset` starts over; `GET /health`.
 
-**Tests** (no API calls, LLMs are faked): `.venv\Scripts\python -m pytest tests -q` (89 tests).
+**Run logs:** every run (web, API or CLI) writes a readable file to `logs/`, one per run. It lists each step in
+order with what it changed, every prompt sent to the LLM with its answer, and every job search. If the agent pauses
+to ask something, the answer and the rest of the run go into the same file. Turn it off with `SAVE_RUN_LOGS=false`.
+
+**Tests** (no API calls, LLMs are faked): `.venv\Scripts\python -m pytest tests -q` (93 tests).
 
 ## Assessment checklist
 
@@ -135,7 +139,7 @@ app/
   tools/              search_jobs.py: the @tool the LLM calls
   utils/              postings (parse, filter, dedupe), stats, facts, render (Markdown), city_tiers
 samples/              two live runs: .md brief + .json data
-tests/                89 tests, fake LLMs, no API calls
+tests/                93 tests, fake LLMs, no API calls
 ```
 
 ## Limitations
