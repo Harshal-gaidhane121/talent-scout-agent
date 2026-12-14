@@ -16,6 +16,10 @@ from app.utils.run_log import RunLogger
 
 graph = build_graph()
 
+# last few messages of each chat, by session id. Kept in memory like the paused runs,
+# so it is lost when the server restarts.
+chat_memory = {}
+
 
 def thread_config(session_id):
     # session_id is the LangGraph thread_id: it tells the checkpointer which run to load
@@ -50,8 +54,12 @@ def handle_message(session_id, message):
     """
     resuming = bool(session_id) and is_waiting_for_answer(session_id)
     previous = None
-    if not resuming:
+    if resuming:
+        history = chat_memory.get(session_id, [])
+    else:
         previous = last_brief(session_id)
+        # a new run gets a new session id, so move this chat's memory to it
+        history = chat_memory.pop(session_id, []) if session_id else []
         session_id = str(uuid.uuid4())
 
     run_config = thread_config(session_id)
@@ -68,12 +76,26 @@ def handle_message(session_id, message):
         start = {"request": HiringRequest(query=message)}
         if previous:
             start["previous_brief"] = previous
+        if history:
+            start["chat_history"] = history
         result = graph.invoke(start, run_config)
 
     response = build_response(session_id, result)
+    chat_memory[session_id] = remember(history, message, response)
     if logger:
         logger.finished(response["status"], response["reply"])
     return response
+
+
+def remember(history, message, response):
+    """Add this turn to the chat memory and keep only the last few messages."""
+    if response["status"] == "completed":
+        r = response["result"]
+        agent_text = f"(wrote a market brief for {r['role']} in {r['location']})"
+    else:
+        agent_text = response["reply"][:500]
+    history = history + [{"role": "user", "text": message}, {"role": "agent", "text": agent_text}]
+    return history[-config.CHAT_MEMORY_MESSAGES:]
 
 
 def build_response(session_id, result):

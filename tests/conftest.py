@@ -24,3 +24,4 @@ def stay_offline(monkeypatch, tmp_path):
     monkeypatch.setattr(analyse, "get_skill_extractor", lambda: AlwaysFailsLLM())
     monkeypatch.setattr(brief, "get_writer", lambda: AlwaysFailsLLM())
     monkeypatch.setattr(followup, "get_answerer", lambda: AlwaysFailsLLM())
+    monkeypatch.setattr(clarify, "get_chat_llm", lambda: AlwaysFailsLLM())

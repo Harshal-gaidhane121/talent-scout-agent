@@ -28,6 +28,11 @@ MAX_PEER_CITIES = 3  # retry 2: search up to 3 cities of the same tier
 
 # --- Analysis ------------------------------------------------------------
 SKILLS_MODEL = FALLBACK_MODEL  # skill extraction is simple, so the smaller, faster model is enough
+
+# small talk: the smaller model replies, with the last few messages of the chat as memory
+CHAT_MODEL = FALLBACK_MODEL
+CHAT_MEMORY_MESSAGES = 10   # user and agent messages together
+MAX_CHAT_REPLY_CHARS = 700  # a longer small-talk reply is replaced by the fixed intro
 SKILL_BATCH_SIZE = 10  # postings per LLM call; batches run in parallel (LangGraph Send API)
 TOP_SKILLS = 10
 TOP_COMPANIES = 5

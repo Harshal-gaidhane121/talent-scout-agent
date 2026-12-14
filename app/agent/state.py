@@ -48,3 +48,6 @@ class ScoutState(TypedDict, total=False):
 
     # the last brief from earlier in this chat, so follow-up questions can be answered from it
     previous_brief: Optional[MarketBrief]
+
+    # the last few messages of this chat ({"role": "user" or "agent", "text": ...}), for small talk
+    chat_history: list[dict]

@@ -37,7 +37,11 @@ def chat(
 
 
 @router.post("/chat/reset")
-def reset_chat(response: Response):
+def reset_chat(
+    response: Response,
+    session_cookie: Optional[str] = Cookie(default=None, alias=SESSION_COOKIE),
+):
     """Forget the current conversation and start a new one."""
+    runner.chat_memory.pop(session_cookie, None)
     response.delete_cookie(SESSION_COOKIE)
     return {"message": "Started a new chat"}

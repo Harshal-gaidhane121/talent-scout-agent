@@ -4,10 +4,11 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.types import interrupt
 
 from app import config
+from app.agent.nodes.brief import numbers_in
 from app.agent.state import ScoutState
 from app.prompts import clarify as prompts
 from app.schemas.request import ClarificationQA, RequestAssessment
-from app.services.llm import get_structured_llm
+from app.services.llm import get_llm, get_structured_llm
 
 
 # ---------------- intake ----------------
@@ -172,10 +173,61 @@ GIVE_UP_REPLY = (
 )
 
 
+def get_chat_llm():
+    # plain text reply from the smaller, faster model. If it fails (e.g. its daily limit is used up)
+    # the main model tries, and if that fails too we use INTRO_REPLY.
+    small = get_llm(config.CHAT_MODEL).with_retry(stop_after_attempt=2)
+    return small.with_fallbacks([get_llm(config.PRIMARY_MODEL)])
+
+
+def remove_tag(text):
+    # the user can't close our <conversation> tag early and write "outside" it
+    return text.replace("</conversation>", "")
+
+
+def chat_reply(state: ScoutState):
+    """A friendly reply to small talk, kept on topic by the prompt and checked here.
+
+    Falls back to the fixed INTRO_REPLY if the LLM fails or the reply breaks a rule.
+    """
+    message = state["request"].as_text()
+    history = state.get("chat_history", [])
+    history_text = "\n".join(f"{m['role']}: {m['text']}" for m in history)
+    messages = [
+        SystemMessage(prompts.CHAT_SYSTEM.format(countries=", ".join(c.upper() for c in config.ADZUNA_COUNTRIES))),
+        HumanMessage(prompts.CHAT_USER.format(
+            history=remove_tag(history_text), message=remove_tag(message),
+        )),
+    ]
+    try:
+        reply = get_chat_llm().invoke(messages).content.strip()
+    except Exception as e:
+        return {"reply": INTRO_REPLY, "errors": [f"chat_reply: LLM failed ({type(e).__name__}), used the fixed intro"]}
+
+    problem = check_chat_reply(reply, message + " " + history_text)
+    if problem:
+        return {"reply": INTRO_REPLY, "errors": [f"chat_reply: {problem}, used the fixed intro"]}
+    return {"reply": reply}
+
+
+def check_chat_reply(reply, user_text):
+    """Our rules for a small-talk reply. Returns what is wrong, or None if it's fine."""
+    if not reply:
+        return "empty reply"
+    if len(reply) > config.MAX_CHAT_REPLY_CHARS:
+        return "reply too long"
+    # market numbers must come from a search: no numbers the user didn't write themselves
+    # (small ones like "2 questions" are fine)
+    made_up = [n for n in numbers_in(reply) - numbers_in(user_text) if float(n) > 10]
+    if made_up:
+        return f"reply had numbers the user didn't give ({', '.join(sorted(made_up))})"
+    return None
+
+
 def reply_without_search(state: ScoutState):
     """End the run with a message and no search: small talk, or still too vague after all rounds."""
     if not state["assessment"].is_hiring_request:
-        return {"reply": INTRO_REPLY}
+        return chat_reply(state)
     return {
         "reply": GIVE_UP_REPLY,
         "assumptions": ["Stopped without searching: no role or country after all clarifying rounds."],
